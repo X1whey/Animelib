@@ -1,0 +1,402 @@
+#!/usr/bin/env node
+/**
+ * Живая проверка API AnimeLib и политик браузера (CORS / Referer / frame).
+ *
+ * Запуск:  node scripts/live-check.js
+ * Или:     ANIMELIB_TOKEN=... node scripts/live-check.js   (с авторизацией)
+ *
+ * Что проверяется:
+ *   1. OPTIONS preflight к API с Origin плагина (CORS-разрешения).
+ *   2. GET /anime (каталог/поиск): статус, CORS-заголовки, поля ответа.
+ *   3. Оба стиля сортировки (sort=-rating и sort_by+sort_type).
+ *   4. GET /anime/{slug}, GET /episodes, GET /episodes/{id} (структура players).
+ *   5. GET /auth/me без токена (ожидается 401) и с токеном (если задан).
+ *   6. GET /constants (videoServers, types).
+ *   7. Политика Referer на видео-серверах video1/video2.cdnlibs.org.
+ *   8. Заголовки Kodik (X-Frame-Options / CSP frame-ancestors) — можно ли
+ *      открыть плеер во встроенном окне.
+ *
+ * В GitHub Actions результат пишется в Step Summary; код возврата != 0,
+ * если критические проверки (JSON API + CORS) не прошли.
+ */
+'use strict';
+
+const SITE = process.env.ANIMELIB_SITE || 'https://v5.animelib.org';
+const API = process.env.ANIMELIB_API || 'https://api.cdnlibs.org/api';
+const ORIGIN = process.env.ANIMELIB_ORIGIN || 'https://x1whey.github.io';
+const TOKEN = process.env.ANIMELIB_TOKEN || '';
+
+const results = [];
+
+function log(name, ok, details) {
+    results.push({ name, ok, details: details || '' });
+    console.log((ok ? '[PASS] ' : '[FAIL] ') + name + (details ? ' — ' + details : ''));
+}
+
+function info(name, details) {
+    results.push({ name, ok: null, details: details || '' });
+    console.log('[INFO] ' + name + (details ? ' — ' + details : ''));
+}
+
+function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+}
+
+async function req(url, opts, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs || 20000);
+
+    try {
+        return await fetch(url, Object.assign({ signal: controller.signal, redirect: 'manual' }, opts || {}));
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function json(url, opts) {
+    const res = await req(url, opts);
+    const text = await res.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    return { res, data, text };
+}
+
+async function main() {
+    const baseHeaders = {
+        'Site-Id': '5',
+        'Accept': 'application/json',
+        'Referer': SITE + '/',
+        'Origin': ORIGIN
+    };
+
+    if (TOKEN) baseHeaders['Authorization'] = 'Bearer ' + TOKEN;
+
+    /* 1. CORS preflight ------------------------------------------------ */
+    try {
+        const res = await req(API + '/anime', {
+            method: 'OPTIONS',
+            headers: {
+                'Origin': ORIGIN,
+                'Access-Control-Request-Method': 'GET',
+                'Access-Control-Request-Headers': 'site-id,authorization,accept'
+            }
+        });
+
+        const acao = res.headers.get('access-control-allow-origin');
+        const acrh = res.headers.get('access-control-allow-headers');
+        const acam = res.headers.get('access-control-allow-methods');
+
+        log(
+            'CORS preflight (OPTIONS /anime)',
+            res.status < 400 && !!acao,
+            'status=' + res.status + ' ACAO=' + acao + ' ACAH=' + acrh + ' ACAM=' + acam
+        );
+
+        if (acao) {
+            info('ACAO value', acao);
+            info('ACAH value', acrh || '(нет)');
+        }
+    } catch (err) {
+        log('CORS preflight (OPTIONS /anime)', false, String(err.message || err));
+    }
+
+    await sleep(300);
+
+    /* 2. Каталог ------------------------------------------------------- */
+    let firstSlug = '';
+    let firstId = '';
+
+    try {
+        const { res, data } = await json(API + '/anime?q=naruto&limit=3&fields[]=rate_avg&fields[]=releaseDate', {
+            headers: baseHeaders
+        });
+
+        const acao = res.headers.get('access-control-allow-origin');
+        const items = data ? (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : [])) : [];
+
+        log(
+            'GET /anime (поиск) — JSON + CORS',
+            res.status === 200 && !!data && Array.isArray(items) && items.length > 0 && !!acao,
+            'status=' + res.status + ' ACAO=' + acao + ' items=' + items.length
+        );
+
+        if (items.length) {
+            const item = items[0];
+            firstSlug = item.slug_url || '';
+            firstId = String(item.id || '');
+
+            info('Поля элемента каталога', Object.keys(item).slice(0, 30).join(', '));
+            info('Пример', [
+                'slug=' + firstSlug,
+                'rus_name=' + (item.rus_name || item.eng_name || item.name || ''),
+                'rating=' + JSON.stringify(item.rating || null),
+                'cover=' + JSON.stringify(item.cover || null).slice(0, 120)
+            ].join(' | '));
+        }
+    } catch (err) {
+        log('GET /anime (поиск) — JSON + CORS', false, String(err.message || err));
+    }
+
+    await sleep(300);
+
+    /* 3. Стили сортировки ---------------------------------------------- */
+    for (const style of ['sort=-rating', 'sort_by=rating&sort_type=desc', 'sort_by=views&sort_type=desc']) {
+        try {
+            const { res, data } = await json(API + '/anime?limit=2&' + style, { headers: baseHeaders });
+            log(
+                'Сортировка: ' + style,
+                res.status === 200 && !!data,
+                'status=' + res.status
+            );
+        } catch (err) {
+            log('Сортировка: ' + style, false, String(err.message || err));
+        }
+        await sleep(250);
+    }
+
+    /* 4. Карточка тайтла ----------------------------------------------- */
+    if (firstSlug) {
+        try {
+            const { res, data } = await json(
+                API + '/anime/' + encodeURIComponent(firstSlug) +
+                '?fields[]=summary&fields[]=genres&fields[]=releaseDate&fields[]=background&fields[]=episodes_count&fields[]=status&fields[]=type',
+                { headers: baseHeaders }
+            );
+
+            log(
+                'GET /anime/{slug} (карточка)',
+                res.status === 200 && !!data,
+                'status=' + res.status + ' keys=' + (data ? Object.keys(data).slice(0, 25).join(',') : '-')
+            );
+        } catch (err) {
+            log('GET /anime/{slug} (карточка)', false, String(err.message || err));
+        }
+    } else {
+        log('GET /anime/{slug} (карточка)', false, 'нет slug из поиска');
+    }
+
+    await sleep(300);
+
+    /* 5. Эпизоды -------------------------------------------------------- */
+    let episodeId = '';
+
+    if (firstSlug) {
+        try {
+            const { res, data } = await json(API + '/episodes?anime_id=' + encodeURIComponent(firstSlug), {
+                headers: baseHeaders
+            });
+
+            const items = data && (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []));
+
+            log(
+                'GET /episodes (список серий)',
+                res.status === 200 && Array.isArray(items) && items.length > 0,
+                'status=' + res.status + ' count=' + items.length
+            );
+
+            if (items.length) {
+                info('Поля эпизода', Object.keys(items[0]).join(', '));
+                episodeId = String(items[0].id || '');
+            }
+        } catch (err) {
+            log('GET /episodes (список серий)', false, String(err.message || err));
+        }
+    }
+
+    await sleep(300);
+
+    if (episodeId) {
+        try {
+            const { res, data } = await json(API + '/episodes/' + episodeId, { headers: baseHeaders });
+
+            const players = data && Array.isArray(data.players) ? data.players : [];
+            const kinds = Array.from(new Set(players.map((p) => p.player)));
+            const native = players.filter((p) => String(p.player || '').toLowerCase() === 'animelib');
+            const nativeWithQuality = native.filter((p) => p.video && Array.isArray(p.video.quality) && p.video.quality.length);
+            const kodik = players.filter((p) => String(p.player || '').toLowerCase() === 'kodik');
+
+            log(
+                'GET /episodes/{id} (плееры)',
+                res.status === 200 && players.length > 0,
+                'status=' + res.status + ' players=' + players.length + ' kinds=' + kinds.join('|')
+            );
+
+            info('Поля ответа эпизода', Object.keys(data || {}).join(', '));
+            info('Нативных плееров (AnimeLib)', String(nativeWithQuality.length) + (TOKEN ? '' : ' (без токена обычно 0 — ожидаемо)'));
+            info('Kodik плееров', String(kodik.length));
+
+            if (players.length) {
+                const p = players[0];
+                info('Структура игрока', Object.keys(p).join(', '));
+                if (p.video && p.video.quality) {
+                    info('Качества нативного плеера', JSON.stringify(p.video.quality).slice(0, 300));
+                }
+                if (p.timecode) info('timecode', JSON.stringify(p.timecode).slice(0, 200));
+                if (p.subtitles) info('subtitles', JSON.stringify(p.subtitles).slice(0, 200));
+            }
+        } catch (err) {
+            log('GET /episodes/{id} (плееры)', false, String(err.message || err));
+        }
+    }
+
+    await sleep(300);
+
+    /* 6. Авторизация ---------------------------------------------------- */
+    try {
+        const noTokenHeaders = Object.assign({}, baseHeaders);
+        delete noTokenHeaders.Authorization;
+
+        const r2 = await json(API + '/auth/me', { headers: noTokenHeaders });
+        log(
+            'GET /auth/me без токена → 401',
+            r2.res.status === 401,
+            'status=' + r2.res.status
+        );
+    } catch (err) {
+        log('GET /auth/me без токена → 401', false, String(err.message || err));
+    }
+
+    if (TOKEN) {
+        await sleep(300);
+        try {
+            const { res, data } = await json(API + '/auth/me', { headers: baseHeaders });
+            const user = data && (data.data || data);
+            log(
+                'GET /auth/me с токеном → 200',
+                res.status === 200 && !!(user && (user.id || user.username)),
+                'status=' + res.status + ' user=' + (user && (user.username || user.id) || '-')
+            );
+        } catch (err) {
+            log('GET /auth/me с токеном → 200', false, String(err.message || err));
+        }
+    } else {
+        info('GET /auth/me с токеном', 'пропущено (ANIMELIB_TOKEN не задан)');
+    }
+
+    await sleep(300);
+
+    /* 7. Справочники ----------------------------------------------------- */
+    try {
+        const { res, data } = await json(API + '/constants?fields[]=videoServers&fields[]=types&fields[]=genres', {
+            headers: baseHeaders
+        });
+
+        const servers = data && data.videoServers;
+        log(
+            'GET /constants (videoServers/types)',
+            res.status === 200 && !!data && Array.isArray(servers) && servers.length > 0,
+            'status=' + res.status + ' servers=' + (Array.isArray(servers) ? servers.length : 0)
+        );
+
+        if (Array.isArray(servers)) {
+            info('Видео-серверы', servers.map((s) => s.id + ' → ' + s.url).join(' ; '));
+        }
+        if (data && data.types) {
+            info('Типы', data.types.filter((t) => !t.site_ids || t.site_ids.indexOf(5) >= 0)
+                .map((t) => t.id + '=' + t.label).join(', '));
+        }
+    } catch (err) {
+        log('GET /constants (videoServers/types)', false, String(err.message || err));
+    }
+
+    /* 8. Политика Referer на видео-серверах ------------------------------ */
+    const videoHosts = ['https://video1.cdnlibs.org', 'https://video2.cdnlibs.org'];
+    const referers = [
+        { name: 'без Referer', value: undefined },
+        { name: 'Origin GitHub Pages (' + ORIGIN + ')', value: ORIGIN + '/' },
+        { name: 'Сайт AnimeLib (' + SITE + ')', value: SITE + '/' }
+    ];
+
+    for (const host of videoHosts) {
+        for (const ref of referers) {
+            await sleep(200);
+            try {
+                const headers = { 'Range': 'bytes=0-1' };
+                if (ref.value) headers['Referer'] = ref.value;
+
+                const res = await req(host + '/animelib-live-check-' + Date.now() + '.mp4', { headers });
+                /* 403 = hotlink-защита по Referer; 404/400/206 = Referer не проверяется (или принят) */
+                const detail = 'status=' + res.status;
+                if (res.status === 403) {
+                    log('Видео ' + host + ' · ' + ref.name, false, detail + ' → сервер требует правильный Referer');
+                } else {
+                    log('Видео ' + host + ' · ' + ref.name, true, detail + ' → запрос принят');
+                }
+            } catch (err) {
+                log('Видео ' + host + ' · ' + ref.name, false, String(err.message || err));
+            }
+        }
+    }
+
+    /* 9. Kodik: можно ли встроить во iframe ------------------------------ */
+    if (episodeId) {
+        try {
+            const { data } = await json(API + '/episodes/' + episodeId, { headers: baseHeaders });
+            const players = (data && data.players) || [];
+            const kodik = players.find((p) => p.src);
+
+            if (kodik) {
+                await sleep(300);
+
+                let src = kodik.src;
+                if (src.indexOf('//') === 0) src = 'https:' + src;
+                else if (src.charAt(0) === '/') src = 'https://kodik.info' + src;
+
+                const res = await req(src, { headers: { 'Referer': SITE + '/' } });
+                const xfo = res.headers.get('x-frame-options');
+                const csp = res.headers.get('content-security-policy');
+                const frameOk = !xfo || /SAMEORIGIN/i.test(xfo) === false && !/deny/i.test(xfo);
+                const cspOk = !csp || !/frame-ancestors/i.test(csp) || /frame-ancestors[^;]*\*/.test(csp);
+
+                log(
+                    'Kodik iframe (X-Frame-Options/CSP)',
+                    res.status === 200 && frameOk && cspOk,
+                    'status=' + res.status + ' XFO=' + xfo + ' CSP=' + (csp ? csp.slice(0, 160) : '-')
+                );
+            } else {
+                info('Kodik iframe', 'в ответе нет src плееров');
+            }
+        } catch (err) {
+            log('Kodik iframe (X-Frame-Options/CSP)', false, String(err.message || err));
+        }
+    }
+
+    /* Итог --------------------------------------------------------------- */
+    const failed = results.filter((r) => r.ok === false);
+    const passed = results.filter((r) => r.ok === true);
+
+    console.log('\n----------------------------------------');
+    console.log('PASS: ' + passed.length + ', FAIL: ' + failed.length + ', INFO: ' + results.filter((r) => r.ok === null).length);
+
+    /* Markdown-отчёт для GitHub Actions */
+    if (process.env.GITHUB_STEP_SUMMARY) {
+        const fs = require('fs');
+        const lines = ['# Live check AnimeLib API', ''];
+        lines.push('| Результат | Проверка | Детали |');
+        lines.push('|---|---|---|');
+        results.forEach((r) => {
+            const mark = r.ok === true ? '✅' : r.ok === false ? '❌' : 'ℹ️';
+            lines.push('| ' + mark + ' | ' + r.name.replace(/\|/g, '\\|') + ' | ' + String(r.details).replace(/\|/g, '\\|').slice(0, 300) + ' |');
+        });
+        lines.push('');
+        fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+    }
+
+    /* Критические проверки: JSON API + CORS каталога */
+    const critical = results.filter((r) =>
+        r.name.indexOf('GET /anime (поиск)') === 0 ||
+        r.name.indexOf('CORS preflight') === 0
+    );
+
+    const criticalFailed = critical.filter((r) => r.ok === false);
+
+    if (criticalFailed.length) {
+        console.error('\nКритические проверки не прошли: ' + criticalFailed.map((r) => r.name).join(', '));
+        process.exit(1);
+    }
+}
+
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});
