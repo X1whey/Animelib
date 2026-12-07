@@ -151,8 +151,10 @@
         return comp;
     }
 
+    var started = false;
     function start() {
-        if (!window.Lampa || !Lampa.Component || !Lampa.Component.add) return;
+        if (started || !window.Lampa || !Lampa.Component || !Lampa.Component.add) return;
+        started = true;
         Lampa.Component.add(COMPONENT, component);
         if (Lampa.Menu && Lampa.Menu.add) {
             Lampa.Menu.add({ title: 'AniMeLib', component: COMPONENT, search: false, number: 100 });
@@ -160,6 +162,8 @@
     }
 
     if (window.appready) start();
-    else if (window.Lampa && Lampa.Listener) Lampa.Listener.follow('app', function (event) { if (event.type === ' ready') start(); });
+    else if (window.Lampa && Lampa.Listener) Lampa.Listener.follow('app', function (event) {
+        if (event.type === 'ready') start();
+    });
     else document.addEventListener('DOMContentLoaded', start);
 })();
