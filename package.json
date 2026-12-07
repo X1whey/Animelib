@@ -1,0 +1,23 @@
+{
+  "name": "animelib-lampa-plugin",
+  "version": "1.0.0",
+  "description": "Полноценный плагин AnimeLib для Lampa: каталог, поиск, эпизоды, авторизация по токену и собственный плеер AnimeLib",
+  "main": "animelib.js",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tests/run.js",
+    "live-check": "node scripts/live-check.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/X1whey/Animelib.git"
+  },
+  "keywords": [
+    "lampa",
+    "animelib",
+    "plugin",
+    "anime"
+  ],
+  "license": "MIT",
+  "private": false
+}

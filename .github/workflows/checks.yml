@@ -1,0 +1,49 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      token:
+        description: 'AnimeLib access token (необязательно, для проверки авторизованных эндпоинтов)'
+        required: false
+        default: ''
+
+jobs:
+  unit:
+    name: Unit tests (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: node tools/build.js
+
+      - name: Syntax check
+        run: node --check animelib.js
+
+      - name: Tests
+        run: node tests/run.js
+
+  live:
+    name: Live check (реальный API AnimeLib)
+    runs-on: ubuntu-latest
+    needs: unit
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Live check
+        env:
+          ANIMELIB_TOKEN: ${{ github.event.inputs.token }}
+        run: node scripts/live-check.js
