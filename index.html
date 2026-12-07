@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AnimeLib for Lampa — плагин</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #12141c 0%, #1b1e27 60%, #23273a 100%);
+            color: #e8eaf0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2em 1em;
+        }
+        .card {
+            max-width: 640px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2em 2.4em;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        h1 { margin: 0 0 .3em; font-size: 2em; }
+        h1 span { color: #e45c5c; }
+        p.lead { color: #a5a8bb; margin-top: 0; }
+        code, .url {
+            display: block;
+            background: #0d0f15;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: .9em 1.1em;
+            margin: .8em 0;
+            color: #7ee787;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            word-break: break-all;
+            text-decoration: none;
+        }
+        ol { line-height: 1.7; color: #c9ccdb; }
+        .muted { color: #7c8095; font-size: .9em; margin-top: 1.4em; }
+        a { color: #6cb6ff; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1><span>AnimeLib</span> for Lampa</h1>
+        <p class="lead">Каталог AnimeLib, авторизация по токену и собственный
+            авторизованный плеер AnimeLib во встроенном плеере Lampa.</p>
+
+        <strong>Ссылка для подключения плагина в Lampa:</strong>
+        <a class="url" href="animelib.js">https://x1whey.github.io/Animelib/animelib.js</a>
+
+        <ol>
+            <li>В Lampa: Настройки → Плагины → «Добавить по ссылке».</li>
+            <li>Вставьте ссылку выше и подтвердите установку.</li>
+            <li>Пункт <b>AnimeLib</b> появится в главном меню.</li>
+            <li>Введите токен: Настройки → AnimeLib → «Токен AnimeLib»
+                (инструкция — в <a href="README.md">README</a>).</li>
+        </ol>
+
+        <p class="muted">
+            Исходники и документация: <a href="https://github.com/X1whey/Animelib">github.com/X1whey/Animelib</a>.
+            Токен хранится только локально и отправляется исключительно на API AnimeLib.
+        </p>
+    </div>
+</body>
+</html>
