@@ -57,10 +57,9 @@
             title: 'AnimeLib · ' + query,
             items: [{
                 title: 'Открыть каталог AnimeLib',
-                subtitle: 'Найдите тайтл на сайте',
+                subtitle: 'Найдите «' + query + '» на сайте',
                 onSelect: function () { openPage(CATALOG_URL); }
-            }],
-            onBack: function () { Lampa.Controller.toggle('content'); }
+            }]
         });
     }
 
@@ -89,17 +88,22 @@
         return true;
     }
 
+    function isAndroidNative(network) {
+        return !!(Lampa.Platform && Lampa.Platform.is && Lampa.Platform.is('android') && network.native);
+    }
+
     function searchAt(query, hostIndex, network, done) {
-        if (hostIndex >= API_HOSTS.length) return done(false);
+        if (hostIndex >= API_HOSTS.length) return done(null);
         var url = API_HOSTS[hostIndex] + '/api/anime?q=' + encodeURIComponent(query) + '&site_id%5B%5D=' + SITE_ID;
-        var androidNative = !!(Lampa.Platform && Lampa.Platform.is && Lampa.Platform.is('android') && network.native);
+        var androidNative = isAndroidNative(network);
         var send = androidNative ? network.native.bind(network) : network.silent.bind(network);
         var headers = { Accept: 'application/json', 'Site-Id': SITE_ID };
-        // AnimeLib's API checks Referer. Lampa's Android native request bridge
-        // permits this header; browsers forbid scripts from setting it.
+        // AnimeLib's API checks Referer. The Android bridge permits this header;
+        // browser JavaScript cannot set it and the API rejects those requests.
         if (androidNative) headers.Referer = 'https://animelib.org/';
         send(url, function (payload) {
-            if (displayResults(payload, query)) done(true);
+            var hasResults = payload && Array.isArray(payload.data) && payload.data.length;
+            if (hasResults) done(payload);
             else searchAt(query, hostIndex + 1, network, done);
         }, function () {
             searchAt(query, hostIndex + 1, network, done);
@@ -109,14 +113,25 @@
     function search(query, alternateQuery) {
         query = String(query || '').trim();
         if (!query) return;
-        Lampa.Loading.start();
+
         var network = new Lampa.Reguest();
+        // On iOS and browser Lampa the AnimeLib API rejects cross-origin calls
+        // (the required Referer header is browser-controlled). Go straight to
+        // the real catalogue from the user's click instead of showing a dead
+        // empty result screen.
+        if (!isAndroidNative(network)) {
+            Lampa.Noty.show('Откройте поиск AnimeLib и введите: ' + query);
+            openPage(CATALOG_URL);
+            return;
+        }
+
+        Lampa.Noty.show('Ищем «' + query + '» на AnimeLib…');
         network.timeout(12000);
-        searchAt(query, 0, network, function (found) {
-            Lampa.Loading.stop();
-            if (!found && alternateQuery && String(alternateQuery).trim().toLowerCase() !== query.toLowerCase()) {
+        searchAt(query, 0, network, function (payload) {
+            if (payload && displayResults(payload, query)) return;
+            if (alternateQuery && String(alternateQuery).trim().toLowerCase() !== query.toLowerCase()) {
                 search(alternateQuery);
-            } else if (!found) {
+            } else {
                 manualFallback(query, 'Не удалось загрузить результаты из AnimeLib. Откройте каталог и выберите аниме вручную.');
             }
         });
