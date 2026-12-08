@@ -288,13 +288,15 @@ async function main() {
         await sleep(250);
     }
 
-    /* 5. Карточка тайтла: команда полей + бисект по каждому полю --------- */
-    const CARD_FIELDS = ['summary', 'genres', 'releaseDate', 'releaseDateString', 'background',
-        'episodes_count', 'rate_avg', 'status', 'type', 'ageRestriction'];
+    /* 5. Карточка тайтла: фактический список полей плагина + бисект ------- */
+    /* Поля, подтверждённые живым бисектом как валидные (без них — 422). */
+    const PLUGIN_CARD_FIELDS = ['summary', 'genres', 'releaseDate', 'background', 'episodes_count', 'rate_avg'];
+    /* Полный список для бисекта — включает заведомо невалидные (info о 422). */
+    const CARD_FIELDS = PLUGIN_CARD_FIELDS.concat(['releaseDateString', 'status', 'type', 'ageRestriction']);
 
     if (firstSlug) {
         try {
-            const query = CARD_FIELDS.map((f) => 'fields[]=' + f).join('&');
+            const query = PLUGIN_CARD_FIELDS.map((f) => 'fields[]=' + f).join('&');
             const { res, data, text } = await json(
                 apiUrl + '/anime/' + encodeURIComponent(firstSlug) + '?' + query,
                 { headers: useHeaders }
@@ -302,15 +304,15 @@ async function main() {
             const body = res.status !== 200 && text ? ' body=' + String(text).replace(/\s+/g, ' ').slice(0, 220) : '';
 
             log(
-                'GET /anime/{slug} (карточка, все поля плагина)',
+                'GET /anime/{slug} (карточка, поля плагина)',
                 res.status === 200 && !!data,
                 'status=' + res.status + ' keys=' + (data ? Object.keys(data).slice(0, 25).join(',') : '-') + body
             );
         } catch (err) {
-            log('GET /anime/{slug} (карточка, все поля плагина)', false, String(err.message || err));
+            log('GET /anime/{slug} (карточка, поля плагина)', false, String(err.message || err));
         }
 
-        /* Бисект: какое поле вызывает 422 */
+        /* Бисект: какое поле вызывает 422 (информация, не критично) */
         for (const field of CARD_FIELDS) {
             await sleep(200);
             try {
