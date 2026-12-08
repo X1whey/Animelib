@@ -414,7 +414,7 @@ async function main() {
         assert.ok(url.indexOf('q=naruto') >= 0, 'нет q');
         assert.ok(url.indexOf('page=2') >= 0, 'нет page');
         assert.ok(url.indexOf('sort=-rating') >= 0, 'нет sort=-rating');
-        assert.ok(url.indexOf('sort_by=rating') >= 0, 'нет sort_by');
+        assert.strictEqual(url.indexOf('sort_by='), -1, 'sort_by=rating даёт 422 на живом API — не отправлять');
         assert.ok(url.indexOf('type=16') >= 0, 'нет type');
         assert.ok(url.indexOf('status=1') >= 0, 'нет status');
         assert.ok(url.indexOf('fields[]=rate_avg') >= 0, 'нет fields');
