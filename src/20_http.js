@@ -248,6 +248,35 @@ AL.http = (function () {
     }
 
     /**
+     * Подменить основной адрес API на зеркало (только если адрес — стандартный).
+     * DDoS-Guard периодически геоблокирует основной домен; зеркало api.lib.social
+     * отдаёт тот же бэкенд сети lib.social с открытым CORS (ACAO: *).
+     */
+    function toMirror(url) {
+        var def = trimSlash(AL.cfg.api_default);
+        if (url.indexOf(def) === 0) {
+            return trimSlash(AL.cfg.api_mirror) + url.slice(def.length);
+        }
+        return url;
+    }
+
+    function customApiConfigured() {
+        try {
+            return !!String(Lampa.Storage.get(AL.cfg.keys.api, '') || '').trim();
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function notifyMirror() {
+        if (AL._mirrorNotified) return;
+        AL._mirrorNotified = true;
+        try {
+            Lampa.Noty.show(Lampa.Lang.translate('animelib_mirror_used'), { style: 'info' });
+        } catch (e) {}
+    }
+
+    /**
      * Выполнить запрос к API AnimeLib.
      * @param {object} opts {method, path, query, body, token, auth, timeout, retries}
      * @returns {Promise<{status:number, data:*}>}
@@ -255,14 +284,21 @@ AL.http = (function () {
     function request(opts) {
         opts = opts || {};
 
+        /* После успешного переключения все последующие запросы сразу идут на зеркало */
+        if (AL._mirrorFallback && !customApiConfigured()) {
+            opts = Object.assign({}, opts);
+            opts.url = toMirror(opts.url || buildUrl(opts.path || '/', opts.query));
+        }
+
         var attempt = 0;
         var maxRetries = opts.retries !== undefined ? opts.retries : (opts.method === 'GET' || !opts.method ? 1 : 0);
+        var lastUrl = '';
 
         function run() {
-            var url = opts.url || buildUrl(opts.path || '/', opts.query);
+            lastUrl = opts.url || buildUrl(opts.path || '/', opts.query);
             var params = {
                 method: (opts.method || 'GET').toUpperCase(),
-                url: url,
+                url: lastUrl,
                 headers: headers(opts),
                 body: opts.body,
                 timeout: opts.timeout || 15000
@@ -287,7 +323,29 @@ AL.http = (function () {
             });
         }
 
-        return run();
+        return run().catch(function (err) {
+            var blocked = err && (
+                (err.type === 'http' && err.status === 403) ||
+                err.type === 'network'
+            );
+
+            var canFallback =
+                blocked &&
+                !AL._mirrorFallback &&
+                !customApiConfigured() &&
+                lastUrl.indexOf(trimSlash(AL.cfg.api_default)) === 0;
+
+            if (canFallback) {
+                AL._mirrorFallback = true;
+                attempt = 0;
+                opts = Object.assign({}, opts);
+                opts.url = toMirror(lastUrl);
+                notifyMirror();
+                return run();
+            }
+
+            throw err;
+        });
     }
 
     function get(path, query, opts) {

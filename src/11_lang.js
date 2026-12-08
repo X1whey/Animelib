@@ -68,6 +68,10 @@ AL.lang = function () {
         animelib_err_rate: { ru: 'Слишком много запросов, подождите немного', en: 'Too many requests, please wait' },
         animelib_err_server: { ru: 'Ошибка сервера AnimeLib (%s)', en: 'AnimeLib server error (%s)' },
         animelib_err_unknown: { ru: 'Ошибка запроса: %s', en: 'Request error: %s' },
+        animelib_mirror_used: {
+            ru: 'Основной API недоступен — запросы идут через зеркало api.lib.social',
+            en: 'Main API is unreachable — requests are using the api.lib.social mirror'
+        },
 
         animelib_settings_title: { ru: 'AnimeLib', en: 'AnimeLib' },
         animelib_set_token: { ru: 'Токен AnimeLib', en: 'AnimeLib token' },

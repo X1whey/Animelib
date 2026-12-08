@@ -453,6 +453,54 @@ async function main() {
             assert.strictEqual(err.type, 'network');
             assert.strictEqual(err.status, 0);
             assert.strictEqual(err.message, 'animelib_err_network');
+        } finally {
+            /* фоллбэк на зеркало в этом тесте срабатывает — сбрасываем для детерминизма */
+            AL._mirrorFallback = false;
+            AL._mirrorNotified = false;
+        }
+    });
+
+    await test('403 на основном API → автофоллбэк на зеркало api.lib.social', async () => {
+        AL._mirrorFallback = false;
+        AL._mirrorNotified = false;
+
+        fetchRouter = (url) => {
+            if (String(url).indexOf('https://api.lib.social') === 0) {
+                return { status: 200, body: { data: [{ id: 1, slug_url: 'x' }], links: {} } };
+            }
+            return { status: 403, body: { message: 'geoblocked' } };
+        };
+
+        const res = await AL.http.get('/anime', { limit: 10 });
+        assert.strictEqual(res.status, 200, 'фоллбэк не вернул 200');
+        assert.strictEqual(AL._mirrorFallback, true, 'флаг зеркала не выставлен');
+
+        /* следующий запрос сразу идёт на зеркало */
+        await AL.http.get('/anime', { limit: 10 });
+        const last = fetchLog[fetchLog.length - 1].url;
+        assert.ok(last.indexOf('https://api.lib.social/api/anime') === 0, last);
+
+        AL._mirrorFallback = false;
+        AL._mirrorNotified = false;
+    });
+
+    await test('пользовательский адрес API не подменяется зеркалом', async () => {
+        AL._mirrorFallback = false;
+        AL._mirrorNotified = false;
+        Lampa.Storage.set('animelib_api_base', 'https://custom.example/api');
+
+        fetchRouter = () => ({ status: 403, body: { message: 'blocked' } });
+
+        try {
+            await AL.http.get('/anime', { limit: 10 });
+            throw new Error('ожидался отказ');
+        } catch (err) {
+            assert.strictEqual(err.status, 403);
+            const last = fetchLog[fetchLog.length - 1].url;
+            assert.ok(last.indexOf('https://custom.example/api') === 0, 'запрос ушёл не на свой адрес: ' + last);
+            assert.notStrictEqual(AL._mirrorFallback, true, 'зеркало не должно подключаться при своём адресе');
+        } finally {
+            Lampa.Storage.set('animelib_api_base', '');
         }
     });
 
