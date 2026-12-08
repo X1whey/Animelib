@@ -133,6 +133,29 @@ async function main() {
                 'Referer': SITE + '/',
                 'User-Agent': CHROME_UA
             }
+        },
+        {
+            name: 'зеркало: site_id[]=5 параметром',
+            url: MIRROR + '/anime?q=naruto&limit=2&site_id[]=5',
+            headers: {
+                'Accept': 'application/json',
+                'Referer': SITE + '/',
+                'Origin': ORIGIN,
+                'User-Agent': CHROME_UA
+            }
+        },
+        {
+            name: 'зеркало: Site-Id + site_id[] вместе',
+            url: MIRROR + '/anime?q=naruto&limit=2&site_id[]=5',
+            headers: Object.assign({}, baseHeaders, { 'User-Agent': CHROME_UA })
+        },
+        {
+            name: 'зеркало: только Accept+UA',
+            url: MIRROR + '/anime?q=naruto&limit=2',
+            headers: {
+                'Accept': 'application/json',
+                'User-Agent': CHROME_UA
+            }
         }
     ];
 
@@ -140,14 +163,17 @@ async function main() {
 
     for (const v of variants) {
         try {
-            const { res, data } = await json(v.url, { headers: v.headers });
+            const { res, data, text } = await json(v.url, { headers: v.headers });
             const acao = res.headers.get('access-control-allow-origin');
             const ok = res.status === 200 && !!data && !!acao;
+
+            /* При ошибке показываем тело — иначе невозможно понять причину (422/403) */
+            const body = !ok && text ? ' body=' + String(text).replace(/\s+/g, ' ').slice(0, 220) : '';
 
             log(
                 'GET /anime · ' + v.name,
                 ok,
-                'status=' + res.status + ' ACAO=' + acao
+                'status=' + res.status + ' ACAO=' + acao + body
             );
 
             if (ok && !active) active = v;
