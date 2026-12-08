@@ -494,7 +494,8 @@ async function main() {
     if (episodeId) {
         try {
             const { data } = await json(apiUrl + '/episodes/' + episodeId, { headers: useHeaders });
-            const players = (data && data.players) || [];
+            const ep = data && data.data ? data.data : data;
+            const players = (ep && ep.players) || [];
             const kodik = players.find((p) => p.src);
 
             if (kodik) {

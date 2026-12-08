@@ -418,6 +418,21 @@ async function main() {
         assert.ok(url.indexOf('type=16') >= 0, 'нет type');
         assert.ok(url.indexOf('status=1') >= 0, 'нет status');
         assert.ok(url.indexOf('fields[]=rate_avg') >= 0, 'нет fields');
+        assert.strictEqual(url.indexOf('releaseDateString'), -1,
+            'releaseDateString как fields[] даёт 422 на живом API');
+    });
+
+    await test('api.title: не шлёт поля, дающие 422 (бисект живого API)', async () => {
+        fetchRouter = () => ({ status: 200, body: { data: { id: 1, slug_url: 'x' } } });
+
+        await AL.api.title('bisect-check-slug');
+        const url = fetchLog[fetchLog.length - 1].url;
+
+        ['releaseDateString', 'fields[]=status', 'fields[]=type', 'fields[]=ageRestriction'].forEach((bad) => {
+            assert.strictEqual(url.indexOf(bad), -1, 'нельзя отправлять ' + bad + ': ' + url);
+        });
+        assert.ok(url.indexOf('fields[]=summary') >= 0, 'нет summary');
+        assert.ok(url.indexOf('fields[]=episodes_count') >= 0, 'нет episodes_count');
     });
 
     await test('api.episodes: anime_id=slug', async () => {
