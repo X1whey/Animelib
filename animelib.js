@@ -64,13 +64,15 @@ AL.cfg = {
     /* Качество по умолчанию: 'max' — без ограничения */
     quality_default: 'max',
 
-    /* Известные типы (fallback, если /constants недоступен) */
+    /* Известные типы (fallback — сверено живым прогоном /constants: 16..22) */
     types_fallback: [
-        { id: 16, label: 'TV сериал' },
+        { id: 16, label: 'TV Сериал' },
         { id: 17, label: 'Фильм' },
-        { id: 18, label: 'OVA' },
-        { id: 19, label: 'ONA' },
-        { id: 21, label: 'Спешл' }
+        { id: 18, label: 'Короткометражка' },
+        { id: 19, label: 'Спешл' },
+        { id: 20, label: 'OVA' },
+        { id: 21, label: 'ONA' },
+        { id: 22, label: 'Клип' }
     ],
 
     /* Статусы тайтлов (по документации API) */
@@ -839,8 +841,11 @@ AL.api = (function () {
         store = {};
     }
 
-    var ANIME_FIELDS = ['summary', 'genres', 'releaseDate', 'releaseDateString', 'background', 'episodes_count', 'rate_avg', 'status', 'type', 'ageRestriction'];
-    var LIST_FIELDS = ['rate_avg', 'releaseDate', 'releaseDateString'];
+    /* Живая проверка API (бисект полей): status/type/ageRestriction/releaseDateString
+       входят в ответ по умолчанию, но как fields[]= дают 422 — не запрашиваем их.
+       Валидные fields: summary, genres, releaseDate, background, episodes_count, rate_avg. */
+    var ANIME_FIELDS = ['summary', 'genres', 'releaseDate', 'background', 'episodes_count', 'rate_avg'];
+    var LIST_FIELDS = ['rate_avg', 'releaseDate'];
 
     /**
      * Каталог/поиск: GET /anime

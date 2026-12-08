@@ -28,8 +28,11 @@ AL.api = (function () {
         store = {};
     }
 
-    var ANIME_FIELDS = ['summary', 'genres', 'releaseDate', 'releaseDateString', 'background', 'episodes_count', 'rate_avg', 'status', 'type', 'ageRestriction'];
-    var LIST_FIELDS = ['rate_avg', 'releaseDate', 'releaseDateString'];
+    /* Живая проверка API (бисект полей): status/type/ageRestriction/releaseDateString
+       входят в ответ по умолчанию, но как fields[]= дают 422 — не запрашиваем их.
+       Валидные fields: summary, genres, releaseDate, background, episodes_count, rate_avg. */
+    var ANIME_FIELDS = ['summary', 'genres', 'releaseDate', 'background', 'episodes_count', 'rate_avg'];
+    var LIST_FIELDS = ['rate_avg', 'releaseDate'];
 
     /**
      * Каталог/поиск: GET /anime
