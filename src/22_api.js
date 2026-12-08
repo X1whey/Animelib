@@ -48,10 +48,9 @@ AL.api = (function () {
         if (opts.q) query.q = opts.q;
 
         if (opts.sort) {
-            /* API принимает и sort=-rating, и sort_by+sort_type — используем оба стиля совместимо */
+            /* Живая проверка API: sort=-rating (и др.) работает, а sort_by=rating
+               отдаёт 422 — используем только стиль sort=-поле */
             query.sort = (opts.sort_desc === false ? '' : '-') + opts.sort;
-            query.sort_by = opts.sort;
-            query.sort_type = opts.sort_desc === false ? 'asc' : 'desc';
         }
 
         if (opts.type) query.type = opts.type;

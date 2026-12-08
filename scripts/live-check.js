@@ -272,14 +272,15 @@ async function main() {
 
     await sleep(300);
 
-    /* 4. Стили сортировки ----------------------------------------------- */
-    for (const style of ['sort=-rating', 'sort_by=rating&sort_type=desc', 'sort_by=views&sort_type=desc']) {
+    /* 4. Сортировки (стиль sort=-поле — его использует плагин) ------------ */
+    for (const style of ['sort=-rating', 'sort=-updated_at', 'sort=-views', 'sort=-name']) {
         try {
-            const { res, data } = await json(apiUrl + '/anime?limit=10&' + style, { headers: useHeaders });
+            const { res, data, text } = await json(apiUrl + '/anime?limit=10&' + style, { headers: useHeaders });
+            const body = res.status !== 200 && text ? ' body=' + String(text).replace(/\s+/g, ' ').slice(0, 160) : '';
             log(
                 'Сортировка: ' + style,
                 res.status === 200 && !!data,
-                'status=' + res.status
+                'status=' + res.status + body
             );
         } catch (err) {
             log('Сортировка: ' + style, false, String(err.message || err));
@@ -287,25 +288,47 @@ async function main() {
         await sleep(250);
     }
 
-    /* 5. Карточка тайтла ----------------------------------------------- */
+    /* 5. Карточка тайтла: команда полей + бисект по каждому полю --------- */
+    const CARD_FIELDS = ['summary', 'genres', 'releaseDate', 'releaseDateString', 'background',
+        'episodes_count', 'rate_avg', 'status', 'type', 'ageRestriction'];
+
     if (firstSlug) {
         try {
-            const { res, data } = await json(
-                apiUrl + '/anime/' + encodeURIComponent(firstSlug) +
-                '?fields[]=summary&fields[]=genres&fields[]=releaseDate&fields[]=background&fields[]=episodes_count&fields[]=status&fields[]=type',
+            const query = CARD_FIELDS.map((f) => 'fields[]=' + f).join('&');
+            const { res, data, text } = await json(
+                apiUrl + '/anime/' + encodeURIComponent(firstSlug) + '?' + query,
                 { headers: useHeaders }
             );
+            const body = res.status !== 200 && text ? ' body=' + String(text).replace(/\s+/g, ' ').slice(0, 220) : '';
 
             log(
-                'GET /anime/{slug} (карточка)',
+                'GET /anime/{slug} (карточка, все поля плагина)',
                 res.status === 200 && !!data,
-                'status=' + res.status + ' keys=' + (data ? Object.keys(data).slice(0, 25).join(',') : '-')
+                'status=' + res.status + ' keys=' + (data ? Object.keys(data).slice(0, 25).join(',') : '-') + body
             );
         } catch (err) {
-            log('GET /anime/{slug} (карточка)', false, String(err.message || err));
+            log('GET /anime/{slug} (карточка, все поля плагина)', false, String(err.message || err));
         }
+
+        /* Бисект: какое поле вызывает 422 */
+        for (const field of CARD_FIELDS) {
+            await sleep(200);
+            try {
+                const { res, text } = await json(
+                    apiUrl + '/anime/' + encodeURIComponent(firstSlug) + '?fields[]=' + field,
+                    { headers: useHeaders }
+                );
+                if (res.status !== 200) {
+                    log('Поле карточки: ' + field, false,
+                        'status=' + res.status + ' body=' + String(text || '').replace(/\s+/g, ' ').slice(0, 160));
+                }
+            } catch (err) {
+                log('Поле карточки: ' + field, false, String(err.message || err));
+            }
+        }
+        info('Бисект полей карточки', 'в отчёте только провалившиеся поля (200 — ок)');
     } else {
-        log('GET /anime/{slug} (карточка)', false, 'нет slug из поиска');
+        log('GET /anime/{slug} (карточка, все поля плагина)', false, 'нет slug из поиска');
     }
 
     await sleep(300);
@@ -342,7 +365,9 @@ async function main() {
         try {
             const { res, data } = await json(apiUrl + '/episodes/' + episodeId, { headers: useHeaders });
 
-            const players = data && Array.isArray(data.players) ? data.players : [];
+            /* Ответ завёрнут в {data:{...}} — распаковываем как в плагине */
+            const ep = data && data.data ? data.data : data;
+            const players = ep && Array.isArray(ep.players) ? ep.players : [];
             const kinds = Array.from(new Set(players.map((p) => p.player)));
             const native = players.filter((p) => String(p.player || '').toLowerCase() === 'animelib');
             const nativeWithQuality = native.filter((p) => p.video && Array.isArray(p.video.quality) && p.video.quality.length);
@@ -354,7 +379,7 @@ async function main() {
                 'status=' + res.status + ' players=' + players.length + ' kinds=' + kinds.join('|')
             );
 
-            info('Поля ответа эпизода', Object.keys(data || {}).join(', '));
+            info('Поля ответа эпизода', Object.keys(ep || {}).join(', '));
             info('Нативных плееров (AnimeLib)', String(nativeWithQuality.length) + (TOKEN ? '' : ' (без токена обычно 0 — ожидаемо)'));
             info('Kodik плееров', String(kodik.length));
 
@@ -410,22 +435,26 @@ async function main() {
 
     /* 7. Справочники ----------------------------------------------------- */
     try {
-        const { res, data } = await json(apiUrl + '/constants?fields[]=videoServers&fields[]=types&fields[]=genres', {
+        const { res, data, text } = await json(apiUrl + '/constants?fields[]=videoServers&fields[]=types&fields[]=genres', {
             headers: useHeaders
         });
 
-        const servers = data && data.videoServers;
+        /* Ответ завёрнут в {data:{...}} — распаковываем как в плагине */
+        const consts = data && data.data ? data.data : data;
+        const servers = consts && consts.videoServers;
+        const body = res.status !== 200 && text ? ' body=' + String(text).replace(/\s+/g, ' ').slice(0, 200) : '';
+
         log(
             'GET /constants (videoServers/types)',
-            res.status === 200 && !!data && Array.isArray(servers) && servers.length > 0,
-            'status=' + res.status + ' servers=' + (Array.isArray(servers) ? servers.length : 0)
+            res.status === 200 && Array.isArray(servers) && servers.length > 0,
+            'status=' + res.status + ' servers=' + (Array.isArray(servers) ? servers.length : 0) + body
         );
 
         if (Array.isArray(servers)) {
             info('Видео-серверы', servers.map((s) => s.id + ' → ' + s.url).join(' ; '));
         }
-        if (data && data.types) {
-            info('Типы', data.types.filter((t) => !t.site_ids || t.site_ids.indexOf(5) >= 0)
+        if (consts && consts.types) {
+            info('Типы', consts.types.filter((t) => !t.site_ids || t.site_ids.indexOf(5) >= 0)
                 .map((t) => t.id + '=' + t.label).join(', '));
         }
     } catch (err) {
