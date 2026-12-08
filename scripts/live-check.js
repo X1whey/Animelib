@@ -62,6 +62,10 @@ async function json(url, opts) {
 }
 
 async function main() {
+    const CHROME_UA =
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+        '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
     const baseHeaders = {
         'Site-Id': '5',
         'Accept': 'application/json',
@@ -71,9 +75,101 @@ async function main() {
 
     if (TOKEN) baseHeaders['Authorization'] = 'Bearer ' + TOKEN;
 
-    /* 1. CORS preflight ------------------------------------------------ */
+    /* 1. Матрица вариантов: что реально принимает API (WAF/DDoS-Guard) ---- */
+    const MIRROR = 'https://api.lib.social/api';
+    const variants = [
+        {
+            name: 'как в плагине (Site-Id+Referer+Origin)',
+            url: API + '/anime?q=naruto&limit=2',
+            headers: Object.assign({}, baseHeaders)
+        },
+        {
+            name: '+ браузерный User-Agent',
+            url: API + '/anime?q=naruto&limit=2',
+            headers: Object.assign({}, baseHeaders, { 'User-Agent': CHROME_UA })
+        },
+        {
+            name: '+ Accept-Language',
+            url: API + '/anime?q=naruto&limit=2',
+            headers: Object.assign({}, baseHeaders, {
+                'User-Agent': CHROME_UA,
+                'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8'
+            })
+        },
+        {
+            name: 'без Origin (как curl)',
+            url: API + '/anime?q=naruto&limit=2',
+            headers: {
+                'Site-Id': '5',
+                'Accept': 'application/json',
+                'Referer': SITE + '/',
+                'User-Agent': CHROME_UA
+            }
+        },
+        {
+            name: 'Origin = сайт AnimeLib',
+            url: API + '/anime?q=naruto&limit=2',
+            headers: Object.assign({}, baseHeaders, {
+                'User-Agent': CHROME_UA,
+                'Origin': SITE
+            })
+        },
+        {
+            name: 'зеркало api.lib.social + UA',
+            url: MIRROR + '/anime?q=naruto&limit=2',
+            headers: {
+                'Site-Id': '5',
+                'Accept': 'application/json',
+                'Referer': SITE + '/',
+                'Origin': ORIGIN,
+                'User-Agent': CHROME_UA
+            }
+        },
+        {
+            name: 'параметр site_id[] вместо заголовка',
+            url: API + '/anime?q=naruto&limit=2&site_id[]=5',
+            headers: {
+                'Accept': 'application/json',
+                'Referer': SITE + '/',
+                'User-Agent': CHROME_UA
+            }
+        }
+    ];
+
+    let active = null; /* первый успешный вариант для последующих проверок */
+
+    for (const v of variants) {
+        try {
+            const { res, data } = await json(v.url, { headers: v.headers });
+            const acao = res.headers.get('access-control-allow-origin');
+            const ok = res.status === 200 && !!data && !!acao;
+
+            log(
+                'GET /anime · ' + v.name,
+                ok,
+                'status=' + res.status + ' ACAO=' + acao
+            );
+
+            if (ok && !active) active = v;
+        } catch (err) {
+            log('GET /anime · ' + v.name, false, String(err.message || err));
+        }
+        await sleep(300);
+    }
+
+    if (!active) {
+        log('активный набор заголовков не найден', false,
+            'все варианты GET /anime не прошли — вероятно, WAF блокирует IP CI-раннера');
+    } else {
+        info('используется рабочий вариант', active.name);
+    }
+
+    const useHeaders = active ? active.headers : Object.assign({}, baseHeaders);
+    const apiUrl = active && active.url.indexOf(MIRROR) === 0 ? MIRROR : API;
+
+    /* 2. CORS preflight (OPTIONS) --------------------------------------- */
     try {
-        const res = await req(API + '/anime', {
+        const res = await req(apiUrl + '/anime', {
             method: 'OPTIONS',
             headers: {
                 'Origin': ORIGIN,
@@ -91,58 +187,58 @@ async function main() {
             res.status < 400 && !!acao,
             'status=' + res.status + ' ACAO=' + acao + ' ACAH=' + acrh + ' ACAM=' + acam
         );
-
-        if (acao) {
-            info('ACAO value', acao);
-            info('ACAH value', acrh || '(нет)');
-        }
     } catch (err) {
         log('CORS preflight (OPTIONS /anime)', false, String(err.message || err));
     }
 
     await sleep(300);
 
-    /* 2. Каталог ------------------------------------------------------- */
+    /* 3. Каталог активным вариантом ------------------------------------- */
     let firstSlug = '';
     let firstId = '';
 
-    try {
-        const { res, data } = await json(API + '/anime?q=naruto&limit=3&fields[]=rate_avg&fields[]=releaseDate', {
-            headers: baseHeaders
-        });
+    if (active) {
+        try {
+            const { res, data } = await json(
+                apiUrl + '/anime?q=naruto&limit=3&fields[]=rate_avg&fields[]=releaseDate',
+                { headers: useHeaders }
+            );
 
-        const acao = res.headers.get('access-control-allow-origin');
-        const items = data ? (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : [])) : [];
+            const acao = res.headers.get('access-control-allow-origin');
+            const items = data ? (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : [])) : [];
 
-        log(
-            'GET /anime (поиск) — JSON + CORS',
-            res.status === 200 && !!data && Array.isArray(items) && items.length > 0 && !!acao,
-            'status=' + res.status + ' ACAO=' + acao + ' items=' + items.length
-        );
+            log(
+                'GET /anime (поиск) — JSON + CORS',
+                res.status === 200 && items.length > 0 && !!acao,
+                'status=' + res.status + ' ACAO=' + acao + ' items=' + items.length
+            );
 
-        if (items.length) {
-            const item = items[0];
-            firstSlug = item.slug_url || '';
-            firstId = String(item.id || '');
+            if (items.length) {
+                const item = items[0];
+                firstSlug = item.slug_url || '';
+                firstId = String(item.id || '');
 
-            info('Поля элемента каталога', Object.keys(item).slice(0, 30).join(', '));
-            info('Пример', [
-                'slug=' + firstSlug,
-                'rus_name=' + (item.rus_name || item.eng_name || item.name || ''),
-                'rating=' + JSON.stringify(item.rating || null),
-                'cover=' + JSON.stringify(item.cover || null).slice(0, 120)
-            ].join(' | '));
+                info('Поля элемента каталога', Object.keys(item).slice(0, 30).join(', '));
+                info('Пример', [
+                    'slug=' + firstSlug,
+                    'rus_name=' + (item.rus_name || item.eng_name || item.name || ''),
+                    'rating=' + JSON.stringify(item.rating || null),
+                    'cover=' + JSON.stringify(item.cover || null).slice(0, 120)
+                ].join(' | '));
+            }
+        } catch (err) {
+            log('GET /anime (поиск) — JSON + CORS', false, String(err.message || err));
         }
-    } catch (err) {
-        log('GET /anime (поиск) — JSON + CORS', false, String(err.message || err));
+    } else {
+        log('GET /anime (поиск) — JSON + CORS', false, 'нет рабочего варианта заголовков');
     }
 
     await sleep(300);
 
-    /* 3. Стили сортировки ---------------------------------------------- */
+    /* 4. Стили сортировки ----------------------------------------------- */
     for (const style of ['sort=-rating', 'sort_by=rating&sort_type=desc', 'sort_by=views&sort_type=desc']) {
         try {
-            const { res, data } = await json(API + '/anime?limit=2&' + style, { headers: baseHeaders });
+            const { res, data } = await json(apiUrl + '/anime?limit=2&' + style, { headers: useHeaders });
             log(
                 'Сортировка: ' + style,
                 res.status === 200 && !!data,
@@ -154,13 +250,13 @@ async function main() {
         await sleep(250);
     }
 
-    /* 4. Карточка тайтла ----------------------------------------------- */
+    /* 5. Карточка тайтла ----------------------------------------------- */
     if (firstSlug) {
         try {
             const { res, data } = await json(
-                API + '/anime/' + encodeURIComponent(firstSlug) +
+                apiUrl + '/anime/' + encodeURIComponent(firstSlug) +
                 '?fields[]=summary&fields[]=genres&fields[]=releaseDate&fields[]=background&fields[]=episodes_count&fields[]=status&fields[]=type',
-                { headers: baseHeaders }
+                { headers: useHeaders }
             );
 
             log(
@@ -177,13 +273,13 @@ async function main() {
 
     await sleep(300);
 
-    /* 5. Эпизоды -------------------------------------------------------- */
+    /* 6. Эпизоды -------------------------------------------------------- */
     let episodeId = '';
 
     if (firstSlug) {
         try {
-            const { res, data } = await json(API + '/episodes?anime_id=' + encodeURIComponent(firstSlug), {
-                headers: baseHeaders
+            const { res, data } = await json(apiUrl + '/episodes?anime_id=' + encodeURIComponent(firstSlug), {
+                headers: useHeaders
             });
 
             const items = data && (Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []));
@@ -207,7 +303,7 @@ async function main() {
 
     if (episodeId) {
         try {
-            const { res, data } = await json(API + '/episodes/' + episodeId, { headers: baseHeaders });
+            const { res, data } = await json(apiUrl + '/episodes/' + episodeId, { headers: useHeaders });
 
             const players = data && Array.isArray(data.players) ? data.players : [];
             const kinds = Array.from(new Set(players.map((p) => p.player)));
@@ -243,10 +339,10 @@ async function main() {
 
     /* 6. Авторизация ---------------------------------------------------- */
     try {
-        const noTokenHeaders = Object.assign({}, baseHeaders);
+        const noTokenHeaders = Object.assign({}, useHeaders);
         delete noTokenHeaders.Authorization;
 
-        const r2 = await json(API + '/auth/me', { headers: noTokenHeaders });
+        const r2 = await json(apiUrl + '/auth/me', { headers: noTokenHeaders });
         log(
             'GET /auth/me без токена → 401',
             r2.res.status === 401,
@@ -259,7 +355,7 @@ async function main() {
     if (TOKEN) {
         await sleep(300);
         try {
-            const { res, data } = await json(API + '/auth/me', { headers: baseHeaders });
+            const { res, data } = await json(apiUrl + '/auth/me', { headers: useHeaders });
             const user = data && (data.data || data);
             log(
                 'GET /auth/me с токеном → 200',
@@ -277,8 +373,8 @@ async function main() {
 
     /* 7. Справочники ----------------------------------------------------- */
     try {
-        const { res, data } = await json(API + '/constants?fields[]=videoServers&fields[]=types&fields[]=genres', {
-            headers: baseHeaders
+        const { res, data } = await json(apiUrl + '/constants?fields[]=videoServers&fields[]=types&fields[]=genres', {
+            headers: useHeaders
         });
 
         const servers = data && data.videoServers;
@@ -331,7 +427,7 @@ async function main() {
     /* 9. Kodik: можно ли встроить во iframe ------------------------------ */
     if (episodeId) {
         try {
-            const { data } = await json(API + '/episodes/' + episodeId, { headers: baseHeaders });
+            const { data } = await json(apiUrl + '/episodes/' + episodeId, { headers: useHeaders });
             const players = (data && data.players) || [];
             const kodik = players.find((p) => p.src);
 
