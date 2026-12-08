@@ -7,15 +7,20 @@
  */
 
 function createJqStub() {
+    const handlers = {};
     const obj = {
         length: 0,
+        _handlers: handlers,
         find: () => obj,
         filter: () => obj,
         text: () => obj,
         html: () => obj,
         attr: () => obj,
         removeAttr: () => obj,
-        on: () => obj,
+        on: (ev, fn) => {
+            (handlers[ev] = handlers[ev] || []).push(fn);
+            return obj;
+        },
         off: () => obj,
         one: () => obj,
         append: () => obj,
@@ -54,7 +59,14 @@ function createLampaMock(calls) {
             translate: (key) => ({
                 animelib_series: 'Серия',
                 animelib_episodes: 'Серии',
-                animelib_season: 'Сезон'
+                animelib_season: 'Сезон',
+                animelib_button: 'Смотреть через AnimeLib',
+                animelib_pick_title: 'Выберите тайтл',
+                animelib_pick_episode: 'Выберите серию',
+                animelib_voice: 'Выбор озвучки',
+                animelib_not_found: 'Не найдено в AnimeLib: %s',
+                animelib_token_saved: 'Токен сохранён. Пользователь: %s',
+                animelib_token_removed: 'Токен удалён'
             }[key] || key)
         },
         Template: {

@@ -33,31 +33,8 @@ AL.cfg = {
     /* Качество по умолчанию: 'max' — без ограничения */
     quality_default: 'max',
 
-    /* Известные типы (fallback — сверено живым прогоном /constants: 16..22) */
-    types_fallback: [
-        { id: 16, label: 'TV Сериал' },
-        { id: 17, label: 'Фильм' },
-        { id: 18, label: 'Короткометражка' },
-        { id: 19, label: 'Спешл' },
-        { id: 20, label: 'OVA' },
-        { id: 21, label: 'ONA' },
-        { id: 22, label: 'Клип' }
-    ],
 
-    /* Статусы тайтлов (по документации API) */
-    statuses: [
-        { id: 1, label: 'Онгоинг', label_en: 'Ongoing' },
-        { id: 2, label: 'Завершён', label_en: 'Finished' },
-        { id: 3, label: 'Анонс', label_en: 'Announced' }
-    ],
 
-    /* Варианты сортировки каталога */
-    sorts: [
-        { id: 'rating',    label: 'По рейтингу',        label_en: 'By rating' },
-        { id: 'updated_at', label: 'По обновлению',      label_en: 'Recently updated' },
-        { id: 'views',     label: 'По просмотрам',       label_en: 'By views' },
-        { id: 'name',      label: 'По названию',         label_en: 'By name' }
-    ],
 
     /* Известные видео-серверы AnimeLib (fallback для /constants?fields[]=videoServers) */
     video_servers_fallback: [

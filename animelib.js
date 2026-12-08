@@ -64,31 +64,8 @@ AL.cfg = {
     /* Качество по умолчанию: 'max' — без ограничения */
     quality_default: 'max',
 
-    /* Известные типы (fallback — сверено живым прогоном /constants: 16..22) */
-    types_fallback: [
-        { id: 16, label: 'TV Сериал' },
-        { id: 17, label: 'Фильм' },
-        { id: 18, label: 'Короткометражка' },
-        { id: 19, label: 'Спешл' },
-        { id: 20, label: 'OVA' },
-        { id: 21, label: 'ONA' },
-        { id: 22, label: 'Клип' }
-    ],
 
-    /* Статусы тайтлов (по документации API) */
-    statuses: [
-        { id: 1, label: 'Онгоинг', label_en: 'Ongoing' },
-        { id: 2, label: 'Завершён', label_en: 'Finished' },
-        { id: 3, label: 'Анонс', label_en: 'Announced' }
-    ],
 
-    /* Варианты сортировки каталога */
-    sorts: [
-        { id: 'rating',    label: 'По рейтингу',        label_en: 'By rating' },
-        { id: 'updated_at', label: 'По обновлению',      label_en: 'Recently updated' },
-        { id: 'views',     label: 'По просмотрам',       label_en: 'By views' },
-        { id: 'name',      label: 'По названию',         label_en: 'By name' }
-    ],
 
     /* Известные видео-серверы AnimeLib (fallback для /constants?fields[]=videoServers) */
     video_servers_fallback: [
@@ -127,52 +104,31 @@ AL.cfg.siteBase = function () {
  */
 AL.lang = function () {
     Lampa.Lang.add({
-        animelib_menu: { ru: 'AnimeLib', en: 'AnimeLib' },
-        animelib_home: { ru: 'AnimeLib — каталог', en: 'AnimeLib — catalog' },
+        /* Кнопка в карточке */
+        animelib_button: { ru: 'Смотреть через AnimeLib', en: 'Watch via AnimeLib' },
 
-        animelib_account: { ru: 'Аккаунт', en: 'Account' },
-        animelib_not_logged: { ru: 'Войти по токену AnimeLib', en: 'Sign in with AnimeLib token' },
-        animelib_logged: { ru: 'Аккаунт: %s', en: 'Account: %s' },
+        /* Токен */
         animelib_token_ask: { ru: 'Введите токен AnimeLib', en: 'Enter AnimeLib token' },
         animelib_token_saved: { ru: 'Токен сохранён. Пользователь: %s', en: 'Token saved. User: %s' },
-        animelib_token_bad: { ru: 'Токен не принят: %s', en: 'Token rejected: %s' },
         animelib_token_removed: { ru: 'Токен удалён', en: 'Token removed' },
-        animelib_token_actions: { ru: 'Действия с токеном', en: 'Token actions' },
-        animelib_token_change: { ru: 'Изменить токен', en: 'Change token' },
-        animelib_token_remove: { ru: 'Удалить токен', en: 'Remove token' },
-        animelib_token_hint: {
-            ru: 'Токен берётся на сайте AnimeLib: F12 → Console → JSON.parse(localStorage.auth).token.access_token',
-            en: 'Get the token on the AnimeLib site: F12 → Console → JSON.parse(localStorage.auth).token.access_token'
-        },
         animelib_token_required: {
             ru: 'Нужен токен AnimeLib: войдите на сайте и скопируйте токен',
             en: 'AnimeLib token required: sign in on the site and copy the token'
         },
+        animelib_token_hint: {
+            ru: 'Токен берётся на сайте AnimeLib: F12 → Console → JSON.parse(localStorage.auth).token.access_token',
+            en: 'Get the token on the AnimeLib site: F12 → Console → JSON.parse(localStorage.auth).token.access_token'
+        },
 
-        animelib_search: { ru: 'Поиск AnimeLib', en: 'Search AnimeLib' },
-        animelib_search_hint: { ru: 'Введите название аниме', en: 'Enter anime title' },
-        animelib_popular: { ru: 'Популярное', en: 'Popular' },
-        animelib_recent: { ru: 'Новое', en: 'New releases' },
-        animelib_catalog: { ru: 'Весь каталог', en: 'Full catalog' },
-        animelib_all_popular: { ru: 'Все популярные', en: 'All popular' },
-        animelib_all_recent: { ru: 'Все новые', en: 'All new' },
-
-        animelib_filters: { ru: 'Фильтры', en: 'Filters' },
-        animelib_sort: { ru: 'Сортировка', en: 'Sort' },
-        animelib_type: { ru: 'Тип', en: 'Type' },
-        animelib_status: { ru: 'Статус', en: 'Status' },
-        animelib_all: { ru: 'Все', en: 'All' },
-        animelib_reset: { ru: 'Сбросить фильтры', en: 'Reset filters' },
-        animelib_more: { ru: 'Показать ещё', en: 'Show more' },
-
+        /* Сценарий просмотра */
+        animelib_pick_title: { ru: 'Выберите тайтл', en: 'Choose a title' },
+        animelib_pick_episode: { ru: 'Выберите серию', en: 'Choose an episode' },
         animelib_episodes: { ru: 'Серии', en: 'Episodes' },
         animelib_series: { ru: 'Серия', en: 'Episode' },
         animelib_season: { ru: 'Сезон', en: 'Season' },
-        animelib_watch: { ru: 'Смотреть', en: 'Watch' },
-        animelib_watch_first: { ru: 'Смотреть с первой серии', en: 'Watch from episode 1' },
         animelib_voice: { ru: 'Выбор озвучки', en: 'Choose voice' },
-        animelib_quality: { ru: 'Качество', en: 'Quality' },
         animelib_no_episodes: { ru: 'Серии не найдены', en: 'No episodes found' },
+        animelib_not_found: { ru: 'Не найдено в AnimeLib: %s', en: 'Not found in AnimeLib: %s' },
         animelib_no_sources: {
             ru: 'Нет источников воспроизведения. Собственный плеер AnimeLib доступен после входа по токену.',
             en: 'No playback sources. The native AnimeLib player requires a token sign-in.'
@@ -183,9 +139,10 @@ AL.lang = function () {
         },
         animelib_loading: { ru: 'Загрузка…', en: 'Loading…' },
 
+        /* Ошибки */
         animelib_err_network: {
-            ru: 'Сетевая ошибка или API запрещает CORS-запросы. Проверьте адрес API в настройках.',
-            en: 'Network error or the API blocks CORS requests. Check the API address in settings.'
+            ru: 'Сетевая ошибка или API запрещает CORS-запросы.',
+            en: 'Network error or the API blocks CORS requests.'
         },
         animelib_err_auth: { ru: 'Токен недействителен или истёк', en: 'Token is invalid or expired' },
         animelib_err_404: { ru: 'Не найдено', en: 'Not found' },
@@ -197,41 +154,17 @@ AL.lang = function () {
             en: 'Main API is unreachable — requests are using the api.lib.social mirror'
         },
 
+        /* Настройки */
         animelib_settings_title: { ru: 'AnimeLib', en: 'AnimeLib' },
         animelib_set_token: { ru: 'Токен AnimeLib', en: 'AnimeLib token' },
         animelib_set_token_d: {
-            ru: 'Access-токен с сайта AnimeLib (см. подсказку на главном экране плагина)',
-            en: 'Access token from the AnimeLib site (see the hint on the plugin home screen)'
+            ru: 'Вставьте токен и нажмите ОК — плагин проверит его через /auth/me. Очистите поле, чтобы удалить.',
+            en: 'Paste the token and press OK — the plugin validates it via /auth/me. Clear the field to remove it.'
         },
-        animelib_set_refresh: { ru: 'Refresh-токен (необязательно)', en: 'Refresh token (optional)' },
-        animelib_set_refresh_d: {
-            ru: 'Позволяет плагину автоматически обновлять access-токен',
-            en: 'Lets the plugin refresh the access token automatically'
-        },
-        animelib_set_api: { ru: 'Адрес API', en: 'API address' },
-        animelib_set_api_d: {
-            ru: 'По умолчанию https://api.cdnlibs.org/api; зеркало: https://api.lib.social/api',
-            en: 'Default https://api.cdnlibs.org/api; mirror: https://api.lib.social/api'
-        },
-        animelib_set_site: { ru: 'Адрес сайта (Referer)', en: 'Site address (Referer)' },
-        animelib_set_site_d: {
-            ru: 'Используется в заголовках Referer/Origin запросов к API и видео',
-            en: 'Used in Referer/Origin headers for API and video requests'
-        },
-        animelib_set_quality: { ru: 'Максимальное качество', en: 'Maximum quality' },
-        animelib_set_server: { ru: 'Видео-сервер', en: 'Video server' },
-        animelib_set_server_d: {
-            ru: 'auto — брать сервер из API; иначе предпочтительный базовый адрес видео',
-            en: 'auto — use the API-provided server; otherwise preferred video base URL'
-        },
-        animelib_set_skip: { ru: 'Пропускать опенинг', en: 'Skip opening' },
-        animelib_set_skip_d: { ru: 'Если на сайте есть разметка опенинга', en: 'When the site provides opening timecodes' },
-        animelib_set_remember: { ru: 'Запоминать озвучку', en: 'Remember voice' },
-        animelib_set_remember_d: { ru: 'Последняя выбранная озвучка для тайтла', en: 'Last selected voice per title' },
-        animelib_set_mark: { ru: 'Отмечать просмотренное', en: 'Mark as watched' },
-        animelib_set_mark_d: {
-            ru: 'Помечать серию на сайте после 85% просмотра (как в браузере)',
-            en: 'Mark the episode on the site after 85% watched (same as in the browser)'
+        animelib_set_delete: { ru: 'Удалить токен', en: 'Remove token' },
+        animelib_set_delete_d: {
+            ru: 'Включите, чтобы удалить сохранённый токен (и выключите обратно)',
+            en: 'Toggle on to delete the saved token (then toggle back)'
         }
     });
 };
@@ -244,7 +177,7 @@ AL.lang = function () {
 /**
  * CSS плагина: вшивается сборщиком из css/style.css по маркеру в строке ниже.
  */
-AL.cssText = "/* AnimeLib for Lampa — стили плагина */\n\n.animelib-wrap {\n    padding: 2.5em 4.5em 4em 4.5em;\n    width: 100%;\n    box-sizing: border-box;\n}\n\n/* --- Сетка карточек ------------------------------------------------------ */\n.animelib-grid {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 1em;\n    align-items: flex-start;\n}\n\n.animelib-grid .card {\n    flex: 0 0 auto;\n    cursor: pointer;\n}\n\n/* --- Заголовки секций ---------------------------------------------------- */\n.animelib-section {\n    font-size: 1.7em;\n    font-weight: 700;\n    margin: 1.4em 0 0.7em 0;\n    color: #fff;\n}\n\n.animelib-section:first-child {\n    margin-top: 0;\n}\n\n/* --- Строки (меню/настройки на экранах плагина) -------------------------- */\n.animelib-line {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    background: #1b1e27;\n    border-radius: 0.7em;\n    padding: 0.9em 1.2em;\n    margin-bottom: 0.6em;\n    min-height: 2.4em;\n    box-sizing: border-box;\n    width: 100%;\n}\n\n.animelib-line__title {\n    font-size: 1.15em;\n    color: #fff;\n}\n\n.animelib-line__value {\n    font-size: 1em;\n    color: #a5a5a5;\n    margin-left: 1em;\n    text-align: right;\n    max-width: 55%;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.animelib-line--muted .animelib-line__title {\n    color: #a5a5a5;\n}\n\n.animelib-line--text {\n    background: transparent;\n    padding-left: 0.2em;\n}\n\n.animelib-line--text .animelib-line__title {\n    color: #8b8b8b;\n    font-size: 1em;\n    font-weight: 400;\n    white-space: normal;\n}\n\n/* --- Экран тайтла -------------------------------------------------------- */\n.animelib-hero {\n    position: relative;\n    display: flex;\n    gap: 2em;\n    padding: 1.5em;\n    border-radius: 1em;\n    overflow: hidden;\n    background: #171a22;\n    margin-bottom: 1.5em;\n}\n\n.animelib-hero__bg {\n    position: absolute;\n    top: -10%;\n    left: -5%;\n    width: 110%;\n    height: 120%;\n    object-fit: cover;\n    filter: blur(1.2em) brightness(0.35);\n    transform: scale(1.1);\n    z-index: 0;\n}\n\n.animelib-hero__poster {\n    position: relative;\n    z-index: 1;\n    width: 12.75em;\n    flex: 0 0 auto;\n    border-radius: 1em;\n    overflow: hidden;\n    background: #242835;\n    align-self: flex-start;\n}\n\n.animelib-hero__poster img {\n    display: block;\n    width: 100%;\n    height: auto;\n}\n\n.animelib-hero__body {\n    position: relative;\n    z-index: 1;\n    min-width: 0;\n    flex: 1;\n}\n\n.animelib-hero__title {\n    font-size: 2em;\n    font-weight: 700;\n    color: #fff;\n    line-height: 1.2;\n    margin-bottom: 0.15em;\n}\n\n.animelib-hero__original {\n    font-size: 1.1em;\n    color: #9a9db0;\n    margin-bottom: 0.6em;\n}\n\n.animelib-hero__meta {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-bottom: 0.8em;\n}\n\n.animelib-chip {\n    background: rgba(255, 255, 255, 0.09);\n    border-radius: 2em;\n    padding: 0.25em 0.8em;\n    font-size: 0.95em;\n    color: #d7d7de;\n    white-space: nowrap;\n}\n\n.animelib-chip--vote {\n    background: #3b72ff;\n    color: #fff;\n    font-weight: 700;\n}\n\n.animelib-chip--age {\n    background: rgba(220, 60, 60, 0.35);\n    color: #ffb4b4;\n}\n\n.animelib-hero__genres {\n    color: #b9bcc9;\n    font-size: 1em;\n    margin-bottom: 0.8em;\n}\n\n.animelib-hero__text {\n    color: #c9ccd6;\n    font-size: 1em;\n    line-height: 1.5;\n    max-height: 8.5em;\n    overflow: hidden;\n    white-space: pre-line;\n}\n\n.animelib-hero__buttons {\n    display: flex;\n    gap: 0.8em;\n    margin-top: 1.1em;\n}\n\n.animelib-btn {\n    background: #3b72ff;\n    color: #fff;\n    border-radius: 2.4em;\n    padding: 0.7em 1.8em;\n    font-size: 1.1em;\n    font-weight: 600;\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n.animelib-btn svg {\n    width: 1.3em;\n    height: 1.3em;\n    fill: currentColor;\n}\n\n/* --- Список серий -------------------------------------------------------- */\n.animelib-episode {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    background: #1b1e27;\n    border-radius: 0.7em;\n    padding: 0.85em 1.2em;\n    margin-bottom: 0.5em;\n    width: 100%;\n    box-sizing: border-box;\n}\n\n.animelib-episode__name {\n    color: #fff;\n    font-size: 1.1em;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.animelib-episode__sub {\n    color: #8b8f9e;\n    font-size: 0.95em;\n    margin-left: 1em;\n    flex: 0 0 auto;\n    max-width: 40%;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.animelib-episode__num {\n    color: #6f7484;\n    font-size: 1em;\n    margin-right: 0.8em;\n    flex: 0 0 auto;\n}\n\n/* --- Пустые состояния ---------------------------------------------------- */\n.animelib-empty {\n    color: #9a9db0;\n    font-size: 1.15em;\n    padding: 2em 0;\n    text-align: center;\n}\n";
+AL.cssText = "/* AnimeLib for Lampa — стили плагина.\n *\n * Кнопка «Смотреть через AnimeLib» использует штатные классы Lampa\n * (.full-start__button .selector), поэтому отдельных стилей не требует:\n * плагин не меняет внешний вид интерфейса.\n */\n";
 
 AL.registerCss = function () {
     if (AL._css_inited) return;
@@ -882,16 +815,6 @@ AL.api = (function () {
         });
     }
 
-    /** Популярное (по рейтингу). */
-    function popular(opts) {
-        return animeList(Object.assign({ sort: 'rating' }, opts || {}));
-    }
-
-    /** Недавно обновлённые. */
-    function recent(opts) {
-        return animeList(Object.assign({ sort: 'updated_at' }, opts || {}));
-    }
-
     /**
      * Карточка тайтла: GET /anime/{slug_url}
      * @param {string} slug
@@ -967,19 +890,6 @@ AL.api = (function () {
         });
     }
 
-    /** Типы тайтлов для фильтров (с fallback). */
-    function types() {
-        return constants(['types']).then(function (data) {
-            var list = data && Array.isArray(data.types) ? data.types : [];
-            list = list.filter(function (t) {
-                return !t.site_ids || t.site_ids.indexOf(5) >= 0;
-            });
-            return list.length ? list : AL.cfg.types_fallback;
-        }).catch(function () {
-            return AL.cfg.types_fallback;
-        });
-    }
-
     /**
      * Пометить эпизод просмотренным (POST /anime/{anime_id}/players/{player_id}/view).
      * Отправляется только при наличии токена; ошибки игнорируются.
@@ -996,14 +906,11 @@ AL.api = (function () {
 
     return {
         animeList: animeList,
-        popular: popular,
-        recent: recent,
         title: title,
         episodes: episodes,
         episode: episode,
         constants: constants,
         videoServers: videoServers,
-        types: types,
         markViewed: markViewed,
         clearCache: clearCache
     };
@@ -1319,7 +1226,7 @@ AL.mappers = (function () {
 // ============================================================================
 
 /**
- * UI-хелперы: карточки, сетки, диалоги, сообщения об ошибках.
+ * UI-хелперы: сообщения и диалог выбора.
  */
 AL.ui = (function () {
 
@@ -1342,101 +1249,7 @@ AL.ui = (function () {
         noty(message, 'error');
     }
 
-    /**
-     * Карточка тайтла по шаблону Lampa 'card'.
-     * @param {object} m модель из AL.mappers.title
-     * @param {function} onEnter колбэк hover:enter
-     * @returns {JQuery}
-     */
-    function card(m, onEnter) {
-        var el = Lampa.Template.get('card', {});
-
-        el.find('.card__title').text(m.title || m.original || '');
-        el.find('.card__age').text(m.year || '');
-
-        var view = el.find('.card__view');
-        var img = el.find('.card__img');
-
-        if (m.rating > 0) {
-            var vote = $('<div class="card__vote"></div>');
-            vote.text(m.rating >= 10 ? '10' : m.rating.toFixed(1));
-            view.append(vote);
-        }
-
-        if (m.poster) {
-            img.on('load', function () {
-                el.addClass('card--loaded');
-            });
-
-            img.on('error', function () {
-                img.attr('src', './img/img_broken.svg');
-            });
-
-            img.attr('src', m.poster);
-        } else {
-            el.addClass('card--loaded');
-        }
-
-        if (onEnter) el.on('hover:enter', onEnter);
-
-        return el;
-    }
-
-    /**
-     * Добавить сетку карточек в скролл.
-     * @param {JQuery|Element} container куда добавлять
-     * @param {Array} items модели тайтлов
-     * @param {function} onOpen (model) => void
-     * @returns {Array} jQuery-элементы карточек
-     */
-    function appendCards(container, items, onOpen) {
-        var added = [];
-
-        items.forEach(function (m) {
-            if (!m || !m.slug) return;
-
-            var el = card(m, function () {
-                onOpen(m);
-            });
-
-            container.append(el);
-            added.push(el);
-        });
-
-        return added;
-    }
-
-    /** Строка-меню для экранов плагина. */
-    function line(opts) {
-        var el = $('<div class="animelib-line selector"></div>');
-
-        el.append($('<div class="animelib-line__title"></div>').text(opts.title || ''));
-
-        if (opts.value) {
-            el.append($('<div class="animelib-line__value"></div>').text(opts.value));
-        }
-
-        if (opts.muted) el.addClass('animelib-line--muted');
-        if (opts.onEnter) el.on('hover:enter', opts.onEnter);
-
-        return el;
-    }
-
-    /** Неинтерактивная подсказка. */
-    function hint(text) {
-        return $('<div class="animelib-line animelib-line--text"></div>').append(
-            $('<div class="animelib-line__title"></div>').text(text)
-        );
-    }
-
-    /** Заголовок секции. */
-    function section(title) {
-        return $('<div class="animelib-section"></div>').text(title);
-    }
-
-    /**
-     * Диалог выбора (с корректным возвратом фокуса в контент).
-     */
+    /** Диалог выбора (с корректным возвратом фокуса в контент). */
     function select(title, items, onSelect) {
         Lampa.Select.show({
             title: title,
@@ -1448,841 +1261,420 @@ AL.ui = (function () {
         });
     }
 
-    /** Пустое состояние экрана. */
-    function emptyScreen(title, descr) {
-        return new Lampa.Empty({
-            title: title || Lampa.Lang.translate('empty_title_two'),
-            descr: descr || '',
-            noicon: false
-        });
-    }
-
     return {
         noty: noty,
         httpError: httpError,
-        card: card,
-        appendCards: appendCards,
-        line: line,
-        hint: hint,
-        section: section,
-        select: select,
-        emptyScreen: emptyScreen
+        select: select
     };
 })();
 
 
 // ============================================================================
-// src/40_home.js
+// src/45_card.js
 // ============================================================================
 
 /**
- * Главный экран плагина: аккаунт, поиск, популярное, новое.
- */
-AL.screens = AL.screens || {};
-
-AL.screens.home = function (object) {
-    object = object || {};
-
-    var ui = AL.ui;
-    var self = this;
-
-    var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250 });
-    var html = $('<div class="animelib-wrap"></div>');
-    var inited = false;
-
-    html.append(scroll.render());
-
-    /* ------------------------------------------------------------------ */
-    /* Аккаунт                                                            */
-    /* ------------------------------------------------------------------ */
-
-    function openTokenDialog() {
-        Lampa.Input.edit({
-            title: Lampa.Lang.translate('animelib_token_ask'),
-            value: '',
-            password: true,
-            free: true
-        }, function (value) {
-            value = String(value || '').trim();
-            if (!value) return;
-
-            AL.auth.login(value).then(function (me) {
-                ui.noty(
-                    Lampa.Lang.translate('animelib_token_saved').replace('%s', me.username || me.id || ''),
-                    'success'
-                );
-                reload();
-            }).catch(function (err) {
-                ui.httpError(err);
-            });
-        });
-    }
-
-    function tokenActions() {
-        ui.select(Lampa.Lang.translate('animelib_token_actions'), [
-            { title: Lampa.Lang.translate('animelib_token_change'), id: 'change' },
-            { title: Lampa.Lang.translate('animelib_token_remove'), id: 'remove' }
-        ], function (item) {
-            if (item.id === 'change') {
-                openTokenDialog();
-            } else {
-                AL.auth.clear();
-                AL.api.clearCache();
-                ui.noty(Lampa.Lang.translate('animelib_token_removed'));
-                reload();
-            }
-        });
-    }
-
-    function renderAccount() {
-        if (AL.auth.isLoggedIn()) {
-            var name = AL.auth.userName();
-            return ui.line({
-                title: Lampa.Lang.translate('animelib_logged').replace('%s', name || '…'),
-                value: '⚙',
-                onEnter: tokenActions
-            });
-        }
-
-        return ui.line({
-            title: Lampa.Lang.translate('animelib_not_logged'),
-            value: '+',
-            onEnter: openTokenDialog
-        });
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Навигация                                                          */
-    /* ------------------------------------------------------------------ */
-
-    function openTitle(m) {
-        Lampa.Activity.push({
-            url: '',
-            title: m.title,
-            component: 'animelib_title',
-            slug: m.slug,
-            page: 1
-        });
-    }
-
-    function openCatalog(params) {
-        Lampa.Activity.push(Object.assign({
-            url: '',
-            title: Lampa.Lang.translate('animelib_catalog'),
-            component: 'animelib_catalog',
-            page: 1
-        }, params || {}));
-    }
-
-    function openSearch() {
-        Lampa.Input.edit({
-            title: Lampa.Lang.translate('animelib_search'),
-            value: '',
-            free: true
-        }, function (value) {
-            value = String(value || '').trim();
-            if (!value) return;
-
-            openCatalog({ q: value, title: Lampa.Lang.translate('animelib_search') + ': ' + value });
-        });
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Загрузка                                                           */
-    /* ------------------------------------------------------------------ */
-
-    function renderSections(popular, recent) {
-        scroll.clear();
-
-        scroll.append(renderAccount());
-
-        scroll.append(ui.line({
-            title: Lampa.Lang.translate('animelib_search'),
-            value: '⌕',
-            onEnter: openSearch
-        }));
-
-        scroll.append(ui.section(Lampa.Lang.translate('animelib_popular')));
-        ui.appendCards(scroll.render(), popular, openTitle);
-        scroll.append(ui.line({
-            title: Lampa.Lang.translate('animelib_all_popular'),
-            value: '→',
-            onEnter: function () { openCatalog({ sort: 'rating', title: Lampa.Lang.translate('animelib_popular') }); }
-        }));
-
-        scroll.append(ui.section(Lampa.Lang.translate('animelib_recent')));
-        ui.appendCards(scroll.render(), recent, openTitle);
-        scroll.append(ui.line({
-            title: Lampa.Lang.translate('animelib_all_recent'),
-            value: '→',
-            onEnter: function () { openCatalog({ sort: 'updated_at', title: Lampa.Lang.translate('animelib_recent') }); }
-        }));
-
-        scroll.append(ui.line({
-            title: Lampa.Lang.translate('animelib_catalog'),
-            value: '→',
-            onEnter: function () { openCatalog({}); }
-        }));
-
-        scroll.append(ui.hint(Lampa.Lang.translate('animelib_token_hint')));
-    }
-
-    function reload() {
-        if (!inited) return;
-
-        if (self.activity && self.activity.loader) self.activity.loader(true);
-
-        var reqPopular = AL.api.popular({ limit: 20 }).catch(function (err) {
-            ui.httpError(err);
-            return { items: [] };
-        });
-
-        var reqRecent = AL.api.recent({ limit: 20 }).catch(function (err) {
-            ui.httpError(err);
-            return { items: [] };
-        });
-
-        Promise.all([reqPopular, reqRecent]).then(function (results) {
-            if (!inited) return;
-
-            if (self.activity && self.activity.loader) self.activity.loader(false);
-
-            var popular = results[0].items.map(AL.mappers.title).filter(Boolean);
-            var recent = results[1].items.map(AL.mappers.title).filter(Boolean);
-
-            renderSections(popular, recent);
-            scroll.reset();
-
-            if (self.activity && self.activity.toggle) self.activity.toggle();
-        });
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Жизненный цикл                                                     */
-    /* ------------------------------------------------------------------ */
-
-    this.create = function () {
-        inited = true;
-        reload();
-        return this.render();
-    };
-
-    this.start = function () {
-        Lampa.Controller.add('content', {
-            toggle: function () {
-                Lampa.Controller.collectionSet(scroll.render());
-                Lampa.Controller.collectionFocus(false, scroll.render());
-            },
-            left: function () {
-                if (Lampa.Navigator.canmove('left')) Lampa.Navigator.move('left');
-                else Lampa.Controller.toggle('menu');
-            },
-            right: function () {
-                Lampa.Navigator.move('right');
-            },
-            up: function () {
-                if (Lampa.Navigator.canmove('up')) Lampa.Navigator.move('up');
-                else Lampa.Controller.toggle('head');
-            },
-            down: function () {
-                Lampa.Navigator.move('down');
-            },
-            back: function () {
-                Lampa.Activity.backward();
-            }
-        });
-
-        Lampa.Controller.toggle('content');
-    };
-
-    this.stop = function () {};
-
-    this.destroy = function () {
-        inited = false;
-        scroll.destroy();
-        html.remove();
-    };
-
-    this.render = function () {
-        return html;
-    };
-
-    this.empty = function () {
-        if (self.activity && self.activity.loader) self.activity.loader(false);
-        if (self.activity && self.activity.empty) self.activity.empty();
-    };
-};
-
-
-// ============================================================================
-// src/41_catalog.js
-// ============================================================================
-
-/**
- * Каталог: поиск, фильтры (тип/статус/сортировка), пагинация.
+ * Кнопка «Смотреть через AnimeLib» в стандартной карточке Lampa.
  *
- * Параметры activity: {q, sort, type, status}
+ * Механизм (проверен по lampa-source):
+ *   - Lampa.Listener.follow('full', e) — события страницы карточки;
+ *   - e.type === 'complite' — карточка построена (после build, до activity.toggle,
+ *     то есть кнопка попадает в collectionSet контроллера full_start);
+ *   - e.body — jQuery-обёртка html полной карточки;
+ *   - e.data.movie — объект карточки TMDB (title/original_title/name/original_language…).
+ *
+ * Кнопка добавляется в ряд .full-start-new__buttons рядом со штатными
+ * «Смотреть»/«Закладки» и использует их классы — выглядит органично.
+ * Срабатывает только на карточках аниме (японский оригинал — как в самом Lampa,
+ * см. core/favorite.js: original_language == 'ja' || иероглифы в названии).
  */
-AL.screens = AL.screens || {};
+AL.cardButton = (function () {
 
-AL.screens.catalog = function (object) {
-    object = object || {};
+    var BTN = 'animelib-button';
 
-    var ui = AL.ui;
-    var self = this;
-
-    var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250, end_ratio: 1.5 });
-    var html = $('<div class="animelib-wrap"></div>');
-    var grid = $('<div class="animelib-grid"></div>');
-    var head = $('<div></div>');
-    var inited = false;
-    var loading = false;
-    var hasNext = false;
-    var currentPage = 1;
-    var typesList = null;
-
-    html.append(scroll.render());
-
-    /* ------------------------------------------------------------------ */
-    /* Фильтры                                                            */
-    /* ------------------------------------------------------------------ */
-
-    function sortLabel() {
-        var found = AL.cfg.sorts.filter(function (s) { return s.id === (object.sort || 'rating'); })[0];
-        return found ? found.label : AL.cfg.sorts[0].label;
+    /** Японский оригинал / иероглифы в названии — признак аниме (как в Lampa). */
+    function containsJapanese(text) {
+        return /[぀-ヿㇰ-ㇿｦ-ﾟ一-鿿]/.test(String(text || ''));
     }
 
-    function typeLabel() {
-        if (!object.type) return Lampa.Lang.translate('animelib_all');
+    function isAnime(movie) {
+        if (!movie) return false;
 
-        if (typesList) {
-            var found = typesList.filter(function (t) { return String(t.id) === String(object.type); })[0];
-            if (found) return found.label || String(object.type);
+        var original = movie.original_name || movie.original_title || '';
+        var title = movie.name || movie.title || '';
+
+        if (movie.original_language === 'ja') return true;
+        return containsJapanese(original) || containsJapanese(title);
+    }
+
+    function buttonHtml() {
+        /* Иконка — sprite-anime из Lampa, встроена инлайном (не зависит от сборки) */
+        return $('<div class="full-start__button selector ' + BTN + '">' +
+            '<svg viewBox="0 0 39 39" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M4.10938 7.84473L0.540039 11.2682C0.540039 11.2682 11.5933 14.2557 18.8397 14.3477C26.6781 14.4473 38.6752 11.2682 38.6752 11.2682L34.53 7.84473C32.1503 8.76586 25.1138 10.8878 18.8397 10.8021C12.9311 10.7213 6.76589 8.9335 4.10938 7.84473Z" fill="currentColor"/>' +
+            '<path d="M10.521 23.8809C12.591 19.2814 13.2995 15.2089 13.395 13.7476L17.2589 14.132C16.9954 15.6892 15.9509 20.2695 13.8811 26.134C11.8113 31.9984 8.41913 36.9621 6.98177 38.7109L4.19629 34.8766C5.442 33.1278 8.45093 28.4803 10.521 23.8809Z" fill="currentColor"/>' +
+            '<path d="M29.2622 23.8809C27.1922 19.2814 26.4837 15.2089 26.3882 13.7476L22.5243 14.132C22.7878 15.6892 23.8323 20.2695 25.9021 26.134C27.9719 31.9984 31.3641 36.9621 32.8014 38.7109L35.5869 34.8766C34.3412 33.1278 31.3323 28.4803 29.2622 23.8809Z" fill="currentColor"/>' +
+            '<path d="M19.3691 5.729C15.4022 5.729 11.823 3.76481 10.5293 2.78271L13.179 0.495059C14.1612 1.35753 16.9543 2.78271 19.3691 2.78271C21.784 2.78271 24.4579 1.2138 25.2004 0.495059L28.6869 2.78271C27.7287 3.4774 23.3361 5.729 19.3691 5.729Z" fill="currentColor"/>' +
+            '<path d="M19.4619 27.8662C15.4949 27.8662 12.6749 26.6323 11.9158 25.9021L13.2718 22.6323C14.254 23.4947 17.047 24.9199 19.4619 24.9199C21.8768 24.9199 24.5507 23.351 25.2932 22.6323L26.6492 25.9021C25.8901 26.6323 23.0449 27.8662 19.4619 27.8662Z" fill="currentColor"/>' +
+            '</svg>' +
+            '<span>' + Lampa.Lang.translate('animelib_button') + '</span>' +
+            '</div>');
+    }
+
+    /** Обработчик события полной карточки. */
+    function onFull(e) {
+        if (!e || e.type !== 'complite') return;
+
+        var movie = e.data && e.data.movie;
+        if (!isAnime(movie)) return;
+
+        var body = e.body;
+        if (!body || typeof body.find !== 'function') return;
+
+        var row = body.find('.full-start-new__buttons');
+        if (!row || !row.length) return;
+
+        /* Один раз на карточку */
+        var exists = row.find('.' + BTN);
+        if (exists && exists.length) return;
+
+        var btn = buttonHtml();
+
+        btn.on('hover:enter', function () {
+            AL.flow.start(movie);
+        });
+
+        row.append(btn);
+    }
+
+    function init() {
+        Lampa.Listener.follow('full', onFull);
+    }
+
+    return {
+        init: init,
+        onFull: onFull,
+        isAnime: isAnime
+    };
+})();
+
+
+// ============================================================================
+// src/46_flow.js
+// ============================================================================
+
+/**
+ * Сценарий кнопки: карточка Lampa → поиск в AnimeLib → серия → озвучка → плеер.
+ *
+ * Ничего не грузит заранее: все запросы к AnimeLib выполняются только после
+ * нажатия кнопки «Смотреть через AnimeLib».
+ *
+ * Шаги:
+ *   1. Названия из карточки TMDB (оригинальное + локальное).
+ *   2. Поиск GET /anime?q=… (до двух запросов при слабом совпадении).
+ *   3. Скоринг кандидатов: точное совпадение > префикс > вхождение > токены
+ *      + бонус/штраф за год. Уверенное совпадение — авто, иначе выбор из списка.
+ *   4. GET /episodes?anime_id= → выбор серии.
+ *   5. AL.player.play: выбор озвучки (помнятся), качество, Lampa.Player.
+ */
+AL.flow = (function () {
+
+    var STRONG = 75;   /* авто-выбор тайтла */
+    var MIN = 40;      /* ниже — не считаем совпадением */
+
+    /* --------------------------------------------------------------- */
+    /* Нормализация и скоринг                                          */
+    /* --------------------------------------------------------------- */
+
+    function norm(s) {
+        return String(s || '')
+            .toLowerCase()
+            .replace(/[«»"'`.,:;!?()\[\]{}]/g, ' ')
+            .replace(/[-–—/]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    /** Названия для запроса: оригинал и локальное, без года в скобках. */
+    function queries(movie) {
+        var out = [];
+
+        function push(s) {
+            s = String(s || '').trim().replace(/\s*\(\d{4}\)\s*$/, '');
+            if (s && out.indexOf(s) < 0) out.push(s);
         }
 
-        return String(object.type);
+        push(movie && (movie.original_name || movie.original_title));
+        push(movie && (movie.name || movie.title));
+
+        return out.slice(0, 2);
     }
 
-    function statusLabel() {
-        if (!object.status) return Lampa.Lang.translate('animelib_all');
-        var found = AL.cfg.statuses.filter(function (s) { return String(s.id) === String(object.status); })[0];
-        return found ? found.label : String(object.status);
+    function yearOf(movie) {
+        var release = (movie && (movie.release_date || movie.first_air_date)) || '';
+        return String(release).slice(0, 4);
     }
 
-    function applyFilters(patch) {
-        Object.keys(patch).forEach(function (key) {
-            object[key] = patch[key];
-        });
+    /** Скор одного элемента AnimeLib для набора запросов (0..100+). */
+    function scoreItem(item, qs, year) {
+        var fields = [item.rus_name, item.eng_name, item.name]
+            .map(norm)
+            .filter(Boolean);
 
-        Lampa.Activity.replace({
-            q: object.q,
-            sort: object.sort,
-            type: object.type,
-            status: object.status,
-            title: object.q
-                ? Lampa.Lang.translate('animelib_search') + ': ' + object.q
-                : Lampa.Lang.translate('animelib_catalog')
-        });
+        var best = 0;
 
-        renderHead();
-        load(true);
-    }
+        qs.forEach(function (qRaw) {
+            var q = norm(qRaw);
+            if (q.length < 2) return;
 
-    function chooseSort() {
-        var items = AL.cfg.sorts.map(function (s) {
-            return { title: s.label, id: s.id };
-        });
+            fields.forEach(function (f) {
+                var s = 0;
 
-        ui.select(Lampa.Lang.translate('animelib_sort'), items, function (item) {
-            applyFilters({ sort: item.id });
-        });
-    }
+                if (f === q) s = 100;
+                else if (f.indexOf(q) === 0 || q.indexOf(f) === 0) s = 75;
+                else if (f.indexOf(q) >= 0 || q.indexOf(f) >= 0) s = 55;
+                else {
+                    var qt = q.split(' ');
+                    var ft = f.split(' ');
+                    var hit = qt.filter(function (t) {
+                        return t.length > 1 && ft.indexOf(t) >= 0;
+                    }).length;
 
-    function chooseType() {
-        var build = function (types) {
-            var items = [{ title: Lampa.Lang.translate('animelib_all'), id: '' }].concat(
-                types.map(function (t) {
-                    return { title: t.label || String(t.id), id: t.id };
-                })
-            );
+                    if (hit && qt.length) {
+                        s = Math.round(50 * hit / Math.max(1, Math.min(qt.length, ft.length)));
+                    }
+                }
 
-            ui.select(Lampa.Lang.translate('animelib_type'), items, function (item) {
-                applyFilters({ type: item.id });
+                if (s > best) best = s;
             });
-        };
+        });
 
-        if (typesList) build(typesList);
-        else {
-            AL.api.types().then(function (types) {
-                typesList = types;
-                renderHead();
-                build(types);
-            }).catch(function (err) {
-                ui.httpError(err);
+        if (best > 0 && year && item.releaseDate) {
+            var itemYear = String(item.releaseDate).slice(0, 4);
+            if (itemYear === year) best += 10;
+            else best -= 15;
+        }
+
+        return Math.max(0, best);
+    }
+
+    function displayName(item) {
+        return item.rus_name || item.eng_name || item.name || '';
+    }
+
+    function subtitle(item) {
+        var parts = [];
+
+        if (item.releaseDate) parts.push(String(item.releaseDate).slice(0, 4));
+        if (item.type && item.type.label) parts.push(item.type.label);
+        if (item.rating && Number(item.rating.average) > 0) {
+            parts.push('★ ' + Number(item.rating.average).toFixed(1));
+        }
+
+        var alt = [item.eng_name, item.rus_name, item.name]
+            .filter(function (n) { return n && n !== displayName(item); })
+            .slice(0, 1);
+
+        if (alt.length) parts.push(alt[0]);
+
+        return parts.join(' · ');
+    }
+
+    /* --------------------------------------------------------------- */
+    /* Поиск по AnimeLib                                               */
+    /* --------------------------------------------------------------- */
+
+    function search(movie) {
+        var qs = queries(movie);
+        var year = yearOf(movie);
+
+        if (!qs.length) return Promise.resolve([]);
+
+        function fetchQ(q) {
+            return AL.api.animeList({ q: q, limit: 20 }).then(function (res) {
+                return res.items || [];
+            }).catch(function () {
+                return [];
             });
         }
+
+        return fetchQ(qs[0]).then(function (first) {
+            var bestFirst = rank(first, qs, year)[0];
+
+            /* Слабое совпадение — пробуем второе название и объединяем */
+            if (qs[1] && (!bestFirst || bestFirst.score < STRONG)) {
+                return fetchQ(qs[1]).then(function (second) {
+                    return rank(merge(first, second), qs, year);
+                });
+            }
+
+            return rank(first, qs, year);
+        });
     }
 
-    function chooseStatus() {
-        var items = [{ title: Lampa.Lang.translate('animelib_all'), id: '' }].concat(
-            AL.cfg.statuses.map(function (s) {
-                return { title: s.label, id: s.id };
+    function merge(a, b) {
+        var seen = {};
+        var out = [];
+
+        a.concat(b).forEach(function (item) {
+            var key = String(item.id || item.slug_url || '');
+            if (!key || seen[key]) return;
+            seen[key] = true;
+            out.push(item);
+        });
+
+        return out;
+    }
+
+    function rank(items, qs, year) {
+        return items
+            .filter(function (item) { return item && (item.slug_url || item.id); })
+            .map(function (item) {
+                return { item: item, score: scoreItem(item, qs, year) };
             })
-        );
-
-        ui.select(Lampa.Lang.translate('animelib_status'), items, function (item) {
-            applyFilters({ status: item.id });
-        });
+            .filter(function (row) { return row.score >= MIN; })
+            .sort(function (a, b) { return b.score - a.score; });
     }
 
-    function chooseSearch() {
-        Lampa.Input.edit({
-            title: Lampa.Lang.translate('animelib_search'),
-            value: object.q || '',
-            free: true
-        }, function (value) {
-            applyFilters({ q: String(value || '').trim() });
-        });
+    /* --------------------------------------------------------------- */
+    /* Сценарий                                                         */
+    /* --------------------------------------------------------------- */
+
+    function notFound(movie) {
+        var name = queries(movie)[0] || '';
+        AL.ui.noty(Lampa.Lang.translate('animelib_not_found').replace('%s', name), 'error');
     }
 
-    function resetFilters() {
-        applyFilters({ q: '', type: '', status: '', sort: 'rating' });
-    }
-
-    function renderHead() {
-        head.empty();
-
-        head.append(ui.line({
-            title: Lampa.Lang.translate('animelib_search'),
-            value: object.q || '…',
-            onEnter: chooseSearch
-        }));
-
-        head.append(ui.line({
-            title: Lampa.Lang.translate('animelib_sort'),
-            value: sortLabel(),
-            onEnter: chooseSort
-        }));
-
-        head.append(ui.line({
-            title: Lampa.Lang.translate('animelib_type'),
-            value: typeLabel(),
-            onEnter: chooseType
-        }));
-
-        head.append(ui.line({
-            title: Lampa.Lang.translate('animelib_status'),
-            value: statusLabel(),
-            onEnter: chooseStatus
-        }));
-
-        if (object.q || object.type || object.status || (object.sort && object.sort !== 'rating')) {
-            head.append(ui.line({
-                title: Lampa.Lang.translate('animelib_reset'),
-                muted: true,
-                onEnter: resetFilters
-            }));
-        }
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Данные                                                             */
-    /* ------------------------------------------------------------------ */
-
-    function openTitle(m) {
-        Lampa.Activity.push({
-            url: '',
-            title: m.title,
-            component: 'animelib_title',
-            slug: m.slug,
-            page: 1
-        });
-    }
-
-    function showMore(show) {
-        moreLine.toggle(Boolean(show));
-    }
-
-    function load(reset) {
-        if (!inited || loading) return;
-
-        if (reset) {
-            currentPage = 1;
-            grid.empty();
-            showMore(false);
-        }
-
-        loading = true;
-        if (self.activity && self.activity.loader) self.activity.loader(true);
-
-        AL.api.animeList({
-            q: object.q,
-            page: currentPage,
-            sort: object.sort || 'rating',
-            type: object.type,
-            status: object.status
-        }).then(function (result) {
-            if (!inited) return;
-
-            loading = false;
-            if (self.activity && self.activity.loader) self.activity.loader(false);
-
-            var items = result.items.map(AL.mappers.title).filter(Boolean);
-
-            if (!items.length && reset && currentPage === 1) {
-                if (self.activity && self.activity.empty) self.activity.empty();
+    /** Шаг 1–3: поиск → (выбор) → список серий. Возвращает Promise. */
+    function start(movie) {
+        return ensureToken().then(function () {
+            return search(movie);
+        }).then(function (rows) {
+            if (!rows.length) {
+                notFound(movie);
                 return;
             }
 
-            ui.appendCards(grid, items, openTitle);
+            var top = rows[0];
+            var second = rows[1];
 
-            hasNext = result.has_next;
-            showMore(hasNext);
+            var confident =
+                top.score >= STRONG &&
+                (!second || top.score - second.score >= 25);
 
-            if (self.activity && self.activity.toggle) self.activity.toggle();
-        }).catch(function (err) {
-            if (!inited) return;
-
-            loading = false;
-            if (self.activity && self.activity.loader) self.activity.loader(false);
-            ui.httpError(err);
-        });
-    }
-
-    function loadNext() {
-        if (!hasNext || loading) return;
-        currentPage++;
-        load(false);
-    }
-
-    var moreLine = ui.line({
-        title: Lampa.Lang.translate('animelib_more'),
-        value: '↓',
-        onEnter: loadNext
-    });
-
-    moreLine.hide();
-
-    /* ------------------------------------------------------------------ */
-    /* Жизненный цикл                                                     */
-    /* ------------------------------------------------------------------ */
-
-    this.create = function () {
-        inited = true;
-
-        renderHead();
-        scroll.append(head);
-        scroll.append(grid);
-        scroll.append(moreLine);
-
-        scroll.onEnd = loadNext;
-
-        load(true);
-
-        /* Справочник типов — чтобы показывать названия, а не числовые id */
-        AL.api.types().then(function (types) {
-            if (!inited) return;
-            typesList = types;
-            renderHead();
-        }).catch(function () {});
-
-        return this.render();
-    };
-
-    this.start = function () {
-        Lampa.Controller.add('content', {
-            toggle: function () {
-                Lampa.Controller.collectionSet(scroll.render());
-                Lampa.Controller.collectionFocus(false, scroll.render());
-            },
-            left: function () {
-                if (Lampa.Navigator.canmove('left')) Lampa.Navigator.move('left');
-                else Lampa.Controller.toggle('menu');
-            },
-            right: function () {
-                Lampa.Navigator.move('right');
-            },
-            up: function () {
-                if (Lampa.Navigator.canmove('up')) Lampa.Navigator.move('up');
-                else Lampa.Controller.toggle('head');
-            },
-            down: function () {
-                Lampa.Navigator.move('down');
-            },
-            back: function () {
-                Lampa.Activity.backward();
+            if (confident) {
+                return openEpisodes(top.item);
             }
-        });
 
-        Lampa.Controller.toggle('content');
-    };
+            var items = rows.slice(0, 8).map(function (row) {
+                return {
+                    title: displayName(row.item),
+                    subtitle: subtitle(row.item),
+                    _item: row.item
+                };
+            });
 
-    this.stop = function () {};
-
-    this.destroy = function () {
-        inited = false;
-        scroll.destroy();
-        html.remove();
-    };
-
-    this.render = function () {
-        return html;
-    };
-
-    this.empty = function () {
-        if (self.activity && self.activity.loader) self.activity.loader(false);
-        if (self.activity && self.activity.empty) self.activity.empty();
-    };
-};
-
-
-// ============================================================================
-// src/42_title.js
-// ============================================================================
-
-/**
- * Страница тайтла: информация, описание, список серий, запуск воспроизведения.
- *
- * Параметры activity: {slug}
- */
-AL.screens = AL.screens || {};
-
-AL.screens.title = function (object) {
-    object = object || {};
-
-    var ui = AL.ui;
-    var self = this;
-
-    var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250 });
-    var html = $('<div class="animelib-wrap"></div>');
-    var body = $('<div></div>');
-    var inited = false;
-    var model = null;
-    var episodes = [];
-
-    html.append(scroll.render());
-
-    /* ------------------------------------------------------------------ */
-    /* Рендер                                                             */
-    /* ------------------------------------------------------------------ */
-
-    function playFrom(index) {
-        if (!model || !episodes.length) return;
-
-        AL.player.play({
-            anime: model,
-            episodes: episodes,
-            index: index
+            return new Promise(function (resolve) {
+                AL.ui.select(Lampa.Lang.translate('animelib_pick_title'), items, function (chosen) {
+                    resolve(openEpisodes(chosen._item));
+                });
+            });
+        }).catch(function (err) {
+            AL.ui.httpError(err);
         });
     }
 
-    function renderHero() {
-        var hero = $('<div class="animelib-hero"></div>');
-
-        var bgSrc = model.background || model.poster;
-        if (bgSrc) {
-            hero.append($('<img class="animelib-hero__bg" alt="">').attr('src', bgSrc));
-        }
-
-        var poster = $('<div class="animelib-hero__poster"></div>');
-        if (model.poster) {
-            poster.append($('<img alt="">').attr('src', model.poster));
-        }
-        hero.append(poster);
-
-        var wrap = $('<div class="animelib-hero__body"></div>');
-        wrap.append($('<div class="animelib-hero__title"></div>').text(model.title || model.original || ''));
-
-        if (model.original && model.original !== model.title) {
-            wrap.append($('<div class="animelib-hero__original"></div>').text(model.original));
-        }
-
-        var meta = $('<div class="animelib-hero__meta"></div>');
-
-        if (model.rating > 0) {
-            meta.append(
-                $('<div class="animelib-chip animelib-chip--vote"></div>').text(model.rating.toFixed(1))
-            );
-        }
-        if (model.type) meta.append($('<div class="animelib-chip"></div>').text(model.type));
-        if (model.status) meta.append($('<div class="animelib-chip"></div>').text(model.status));
-        if (model.year) meta.append($('<div class="animelib-chip"></div>').text(model.year));
-        if (model.release && !model.year) meta.append($('<div class="animelib-chip"></div>').text(model.release));
-        if (model.episodesCount) {
-            meta.append(
-                $('<div class="animelib-chip"></div>').text(
-                    Lampa.Lang.translate('animelib_episodes') + ': ' + model.episodesCount
-                )
-            );
-        }
-        if (model.age) meta.append($('<div class="animelib-chip animelib-chip--age"></div>').text(model.age));
-
-        wrap.append(meta);
-
-        if (model.genres.length) {
-            wrap.append($('<div class="animelib-hero__genres"></div>').text(model.genres.join(', ')));
-        }
-
-        if (model.summary) {
-            wrap.append($('<div class="animelib-hero__text"></div>').text(model.summary));
-        }
-
-        var buttons = $('<div class="animelib-hero__buttons"></div>');
-        var watch = $(
-            '<div class="animelib-btn selector">' +
-            '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
-            '<span>' + Lampa.Lang.translate('animelib_watch_first') + '</span>' +
-            '</div>'
-        );
-
-        watch.on('hover:enter', function () {
-            playFrom(0);
-        });
-
-        buttons.append(watch);
-        wrap.append(buttons);
-
-        hero.append(wrap);
-        return hero;
-    }
-
-    function episodeLine(ep, index) {
-        var multiSeason = episodes.some(function (e) { return String(e.season) !== String(ep.season); });
-        var label = Lampa.Lang.translate('animelib_series') + ' ' + ep.number;
-
-        if (multiSeason) {
-            label = Lampa.Lang.translate('animelib_season') + ' ' + ep.season + ' · ' + label;
-        }
-
-        var el = $('<div class="animelib-episode selector"></div>');
-        el.append($('<div class="animelib-episode__name"></div>').text(label));
-
-        if (ep.name) {
-            el.append($('<div class="animelib-episode__sub"></div>').text(ep.name));
-        }
-
-        el.on('hover:enter', function () {
-            playFrom(index);
-        });
-
-        return el;
-    }
-
-    function renderEpisodes() {
-        body.append(ui.section(Lampa.Lang.translate('animelib_episodes')));
-
-        if (!episodes.length) {
-            body.append(ui.hint(Lampa.Lang.translate('animelib_no_episodes')));
-            return;
-        }
-
-        if (!AL.auth.isLoggedIn()) {
-            body.append(ui.hint(Lampa.Lang.translate('animelib_token_required')));
-        }
-
-        episodes.forEach(function (ep, index) {
-            body.append(episodeLine(ep, index));
-        });
-    }
-
-    function render() {
-        scroll.clear();
-        scroll.append(renderHero());
-        scroll.append(body);
-        scroll.reset();
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Загрузка                                                           */
-    /* ------------------------------------------------------------------ */
-
-    function load() {
-        if (self.activity && self.activity.loader) self.activity.loader(true);
-
-        var reqTitle = AL.api.title(object.slug);
-        var reqEpisodes = AL.api.episodes(object.slug);
-
-        Promise.all([reqTitle, reqEpisodes]).then(function (results) {
-            if (!inited) return;
-
-            model = AL.mappers.title(results[0]);
-            episodes = (results[1] || []).map(AL.mappers.episode);
-
-            if (self.activity && self.activity.loader) self.activity.loader(false);
-
-            if (!model) {
-                if (self.activity && self.activity.empty) self.activity.empty();
+    /** Шаг 4: список серий → выбор → воспроизведение. Возвращает Promise. */
+    function openEpisodes(item) {
+        return AL.api.episodes(item.slug_url).then(function (episodes) {
+            if (!episodes || !episodes.length) {
+                AL.ui.noty(Lampa.Lang.translate('animelib_no_episodes'), 'error');
                 return;
             }
 
-            render();
+            var anime = {
+                slug: item.slug_url,
+                title: displayName(item)
+            };
 
-            if (self.activity && self.activity.toggle) self.activity.toggle();
+            function play(index) {
+                return AL.player.play({ anime: anime, episodes: episodes, index: index });
+            }
+
+            if (episodes.length === 1) {
+                return play(0);
+            }
+
+            var items = episodes.map(function (ep, index) {
+                var num = ep.number || ep.item_number || index + 1;
+                var season = Number(ep.season) || 1;
+                var title = (season > 1 ? 'S' + season + ' · ' : '') +
+                    Lampa.Lang.translate('animelib_series') + ' ' + num;
+
+                return {
+                    title: title,
+                    subtitle: ep.name || '',
+                    _index: index
+                };
+            });
+
+            return new Promise(function (resolve) {
+                AL.ui.select(Lampa.Lang.translate('animelib_pick_episode'), items, function (chosen) {
+                    resolve(play(chosen._index));
+                });
+            });
         }).catch(function (err) {
-            if (!inited) return;
-
-            if (self.activity && self.activity.loader) self.activity.loader(false);
-            ui.httpError(err);
-
-            if (self.activity && self.activity.empty) self.activity.empty();
+            AL.ui.httpError(err);
         });
     }
 
-    /* ------------------------------------------------------------------ */
-    /* Жизненный цикл                                                     */
-    /* ------------------------------------------------------------------ */
+    /* --------------------------------------------------------------- */
+    /* Токен: запросить при первом нажатии, если его нет               */
+    /* --------------------------------------------------------------- */
 
-    this.create = function () {
-        inited = true;
-        load();
-        return this.render();
-    };
+    function ensureToken() {
+        if (AL.http.token()) return Promise.resolve();
 
-    this.start = function () {
-        Lampa.Controller.add('content', {
-            toggle: function () {
-                Lampa.Controller.collectionSet(scroll.render());
-                Lampa.Controller.collectionFocus(false, scroll.render());
-            },
-            left: function () {
-                if (Lampa.Navigator.canmove('left')) Lampa.Navigator.move('left');
-                else Lampa.Controller.toggle('menu');
-            },
-            right: function () {
-                Lampa.Navigator.move('right');
-            },
-            up: function () {
-                if (Lampa.Navigator.canmove('up')) Lampa.Navigator.move('up');
-                else Lampa.Controller.toggle('head');
-            },
-            down: function () {
-                Lampa.Navigator.move('down');
-            },
-            back: function () {
-                Lampa.Activity.backward();
-            }
+        return new Promise(function (resolve) {
+            Lampa.Input.edit({
+                title: Lampa.Lang.translate('animelib_token_ask'),
+                value: '',
+                password: true,
+                free: true
+            }, function (value) {
+                value = String(value || '').trim();
+
+                if (!value) {
+                    /* Продолжаем без токена: нативный плеер может быть недоступен,
+                       озвучит это animelib_no_sources */
+                    resolve();
+                    return;
+                }
+
+                AL.auth.check(value).then(function (me) {
+                    AL.auth.setToken(value, undefined, { id: me.id, username: me.username });
+                    AL.ui.noty(
+                        Lampa.Lang.translate('animelib_token_saved').replace('%s', me.username || me.id || ''),
+                        'success'
+                    );
+                    resolve();
+                }).catch(function (err) {
+                    AL.ui.httpError(err);
+                    resolve();
+                });
+            });
         });
+    }
 
-        Lampa.Controller.toggle('content');
+    return {
+        start: start,
+        search: search,
+        norm: norm,
+        queries: queries,
+        scoreItem: scoreItem,
+        subtitle: subtitle
     };
-
-    this.stop = function () {};
-
-    this.destroy = function () {
-        inited = false;
-        scroll.destroy();
-        html.remove();
-    };
-
-    this.render = function () {
-        return html;
-    };
-
-    this.empty = function () {
-        if (self.activity && self.activity.loader) self.activity.loader(false);
-        if (self.activity && self.activity.empty) self.activity.empty();
-    };
-};
+})();
 
 
 // ============================================================================
@@ -2629,7 +2021,8 @@ AL.player = (function () {
 // ============================================================================
 
 /**
- * Секция настроек плагина (Lampa.SettingsApi).
+ * Настройки плагина — только токен AnimeLib:
+ *   ввод с проверкой (/auth/me), изменение, удаление.
  */
 AL.settings = function () {
     var K = AL.cfg.keys;
@@ -2641,7 +2034,7 @@ AL.settings = function () {
         icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#e45c5c" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm0 14.2a7.2 7.2 0 0 1-6.32-3.7c.03-2.09 4.22-3.23 6.32-3.23 2.09 0 6.29 1.14 6.32 3.23A7.2 7.2 0 0 1 12 19.2z"/></svg>'
     });
 
-    /* --- Токен ------------------------------------------------------- */
+    /* --- Токен: ввод / проверка / изменение -------------------------- */
     Lampa.SettingsApi.addParam({
         component: component,
         param: {
@@ -2663,8 +2056,12 @@ AL.settings = function () {
                 Lampa.Storage.set(K.token, '');
                 Lampa.Storage.set(K.user, '');
                 AL.api.clearCache();
+                AL.ui.noty(Lampa.Lang.translate('animelib_token_removed'));
                 return;
             }
+
+            /* Неизменённое значение — ничего не проверяем */
+            if (value === previous) return;
 
             /* Проверяем токен сразу при сохранении */
             AL.auth.check(value).then(function (me) {
@@ -2685,122 +2082,27 @@ AL.settings = function () {
         }
     });
 
-    /* --- Refresh-токен ------------------------------------------------ */
+    /* --- Удаление токена --------------------------------------------- */
     Lampa.SettingsApi.addParam({
         component: component,
         param: {
-            name: K.refresh,
-            type: 'input',
-            value: '',
-            default: ''
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_refresh'),
-            description: Lampa.Lang.translate('animelib_set_refresh_d')
-        }
-    });
-
-    /* --- Адрес API ---------------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.api,
-            type: 'input',
-            value: AL.cfg.api_default,
-            default: AL.cfg.api_default
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_api'),
-            description: Lampa.Lang.translate('animelib_set_api_d')
-        },
-        onChange: function () {
-            AL.api.clearCache();
-        }
-    });
-
-    /* --- Адрес сайта (Referer) ---------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.site,
-            type: 'input',
-            value: AL.cfg.site_default,
-            default: AL.cfg.site_default
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_site'),
-            description: Lampa.Lang.translate('animelib_set_site_d')
-        }
-    });
-
-    /* --- Качество ------------------------------------------------------ */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.quality,
-            type: 'select',
-            values: 'max,2160,1440,1080,720,480,360',
-            default: 'max'
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_quality')
-        }
-    });
-
-    /* --- Видео-сервер --------------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.server,
-            type: 'select',
-            values: 'auto,main,secondary_1,secondary_2',
-            default: 'auto'
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_server'),
-            description: Lampa.Lang.translate('animelib_set_server_d')
-        }
-    });
-
-    /* --- Пропуск опенинга ---------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.skip_opening,
+            name: 'animelib_token_delete',
             type: 'trigger',
             default: false
         },
         field: {
-            name: Lampa.Lang.translate('animelib_set_skip'),
-            description: Lampa.Lang.translate('animelib_set_skip_d')
-        }
-    });
-
-    /* --- Запоминать озвучку --------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.remember_voice,
-            type: 'trigger',
-            default: true
+            name: Lampa.Lang.translate('animelib_set_delete'),
+            description: Lampa.Lang.translate('animelib_set_delete_d')
         },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_remember'),
-            description: Lampa.Lang.translate('animelib_set_remember_d')
-        }
-    });
+        onChange: function (value) {
+            if (!value) return;
 
-    /* --- Отмечать просмотренное ----------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.mark_viewed,
-            type: 'trigger',
-            default: true
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_mark'),
-            description: Lampa.Lang.translate('animelib_set_mark_d')
+            AL.auth.clear();
+            AL.api.clearCache();
+            AL.ui.noty(Lampa.Lang.translate('animelib_token_removed'));
+
+            /* Возвращаем тумблер в исходное положение */
+            try { Lampa.Storage.set('animelib_token_delete', false); } catch (e) {}
         }
     });
 };
@@ -2811,7 +2113,10 @@ AL.settings = function () {
 // ============================================================================
 
 /**
- * Точка входа: регистрация шаблонов, компонентов, настроек, меню и событий.
+ * Точка входа: локализация, CSS, настройки и кнопка в карточке Lampa.
+ *
+ * Плагин НЕ добавляет разделов каталога, пунктов бокового меню и своих
+ * экранов — только кнопку в стандартной карточке аниме.
  */
 AL.init = function () {
     if (AL._inited) return;
@@ -2819,78 +2124,8 @@ AL.init = function () {
 
     AL.lang();
     AL.registerCss();
-
-    /* --- Компоненты экранов ------------------------------------------ */
-    Lampa.Component.add('animelib_home', AL.screens.home);
-    Lampa.Component.add('animelib_catalog', AL.screens.catalog);
-    Lampa.Component.add('animelib_title', AL.screens.title);
-
-    /* --- Настройки ---------------------------------------------------- */
     AL.settings();
-
-    /* --- Пункт главного меню ------------------------------------------ */
-    function addMenuItem() {
-        if ($('.menu .menu__list .animelib-menu-item').length) return;
-
-        var btn = $(
-            '<li class="menu__item selector animelib-menu-item">' +
-            '<div class="menu__ico">' +
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
-            '<path fill="#e45c5c" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm0 14.2a7.2 7.2 0 0 1-6.32-3.7c.03-2.09 4.22-3.23 6.32-3.23 2.09 0 6.29 1.14 6.32 3.23A7.2 7.2 0 0 1 12 19.2z"/>' +
-            '</svg>' +
-            '</div>' +
-            '<div class="menu__text">AnimeLib</div>' +
-            '</li>'
-        );
-
-        btn.on('hover:enter', function () {
-            Lampa.Activity.push({
-                url: '',
-                title: Lampa.Lang.translate('animelib_home'),
-                component: 'animelib_home',
-                page: 1
-            });
-        });
-
-        $('.menu .menu__list').eq(0).append(btn);
-    }
-
-    /* --- Контекстное меню карточки ------------------------------------ */
-    Lampa.Manifest.plugins = {
-        type: 'video',
-        onContextMenu: function () {
-            return { title: 'Открыть в AnimeLib' };
-        },
-        onContextLauch: function (card) {
-            var query = card.title || card.original_title || card.name || '';
-
-            if (!query) {
-                AL.ui.noty(Lampa.Lang.translate('animelib_err_404'), 'error');
-                return;
-            }
-
-            Lampa.Activity.push({
-                url: '',
-                title: Lampa.Lang.translate('animelib_search') + ': ' + query,
-                component: 'animelib_catalog',
-                q: query,
-                page: 1
-            });
-        }
-    };
-
-    /* --- Открытие тайтла извне (по slug) ------------------------------ */
-    AL.openTitle = function (slug, title) {
-        Lampa.Activity.push({
-            url: '',
-            title: title || 'AnimeLib',
-            component: 'animelib_title',
-            slug: slug,
-            page: 1
-        });
-    };
-
-    addMenuItem();
+    AL.cardButton.init();
 
     console.log('AnimeLib', 'plugin v' + AL.cfg.version + ' ready');
 };

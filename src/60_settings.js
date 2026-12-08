@@ -1,5 +1,6 @@
 /**
- * Секция настроек плагина (Lampa.SettingsApi).
+ * Настройки плагина — только токен AnimeLib:
+ *   ввод с проверкой (/auth/me), изменение, удаление.
  */
 AL.settings = function () {
     var K = AL.cfg.keys;
@@ -11,7 +12,7 @@ AL.settings = function () {
         icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#e45c5c" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm0 14.2a7.2 7.2 0 0 1-6.32-3.7c.03-2.09 4.22-3.23 6.32-3.23 2.09 0 6.29 1.14 6.32 3.23A7.2 7.2 0 0 1 12 19.2z"/></svg>'
     });
 
-    /* --- Токен ------------------------------------------------------- */
+    /* --- Токен: ввод / проверка / изменение -------------------------- */
     Lampa.SettingsApi.addParam({
         component: component,
         param: {
@@ -33,8 +34,12 @@ AL.settings = function () {
                 Lampa.Storage.set(K.token, '');
                 Lampa.Storage.set(K.user, '');
                 AL.api.clearCache();
+                AL.ui.noty(Lampa.Lang.translate('animelib_token_removed'));
                 return;
             }
+
+            /* Неизменённое значение — ничего не проверяем */
+            if (value === previous) return;
 
             /* Проверяем токен сразу при сохранении */
             AL.auth.check(value).then(function (me) {
@@ -55,122 +60,27 @@ AL.settings = function () {
         }
     });
 
-    /* --- Refresh-токен ------------------------------------------------ */
+    /* --- Удаление токена --------------------------------------------- */
     Lampa.SettingsApi.addParam({
         component: component,
         param: {
-            name: K.refresh,
-            type: 'input',
-            value: '',
-            default: ''
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_refresh'),
-            description: Lampa.Lang.translate('animelib_set_refresh_d')
-        }
-    });
-
-    /* --- Адрес API ---------------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.api,
-            type: 'input',
-            value: AL.cfg.api_default,
-            default: AL.cfg.api_default
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_api'),
-            description: Lampa.Lang.translate('animelib_set_api_d')
-        },
-        onChange: function () {
-            AL.api.clearCache();
-        }
-    });
-
-    /* --- Адрес сайта (Referer) ---------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.site,
-            type: 'input',
-            value: AL.cfg.site_default,
-            default: AL.cfg.site_default
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_site'),
-            description: Lampa.Lang.translate('animelib_set_site_d')
-        }
-    });
-
-    /* --- Качество ------------------------------------------------------ */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.quality,
-            type: 'select',
-            values: 'max,2160,1440,1080,720,480,360',
-            default: 'max'
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_quality')
-        }
-    });
-
-    /* --- Видео-сервер --------------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.server,
-            type: 'select',
-            values: 'auto,main,secondary_1,secondary_2',
-            default: 'auto'
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_server'),
-            description: Lampa.Lang.translate('animelib_set_server_d')
-        }
-    });
-
-    /* --- Пропуск опенинга ---------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.skip_opening,
+            name: 'animelib_token_delete',
             type: 'trigger',
             default: false
         },
         field: {
-            name: Lampa.Lang.translate('animelib_set_skip'),
-            description: Lampa.Lang.translate('animelib_set_skip_d')
-        }
-    });
-
-    /* --- Запоминать озвучку --------------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.remember_voice,
-            type: 'trigger',
-            default: true
+            name: Lampa.Lang.translate('animelib_set_delete'),
+            description: Lampa.Lang.translate('animelib_set_delete_d')
         },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_remember'),
-            description: Lampa.Lang.translate('animelib_set_remember_d')
-        }
-    });
+        onChange: function (value) {
+            if (!value) return;
 
-    /* --- Отмечать просмотренное ----------------------------------------- */
-    Lampa.SettingsApi.addParam({
-        component: component,
-        param: {
-            name: K.mark_viewed,
-            type: 'trigger',
-            default: true
-        },
-        field: {
-            name: Lampa.Lang.translate('animelib_set_mark'),
-            description: Lampa.Lang.translate('animelib_set_mark_d')
+            AL.auth.clear();
+            AL.api.clearCache();
+            AL.ui.noty(Lampa.Lang.translate('animelib_token_removed'));
+
+            /* Возвращаем тумблер в исходное положение */
+            try { Lampa.Storage.set('animelib_token_delete', false); } catch (e) {}
         }
     });
 };
