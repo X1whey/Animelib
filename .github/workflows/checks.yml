@@ -44,6 +44,20 @@ jobs:
           node-version: 22
 
       - name: Live check
+        id: live
+        continue-on-error: true
         env:
           ANIMELIB_TOKEN: ${{ github.event.inputs.token }}
         run: node scripts/live-check.js
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-report
+          path: live-report.md
+          if-no-files-found: ignore
+
+      - name: Fail if critical checks failed
+        if: steps.live.outcome == 'failure'
+        run: exit 1

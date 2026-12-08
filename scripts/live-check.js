@@ -368,8 +368,8 @@ async function main() {
     console.log('\n----------------------------------------');
     console.log('PASS: ' + passed.length + ', FAIL: ' + failed.length + ', INFO: ' + results.filter((r) => r.ok === null).length);
 
-    /* Markdown-отчёт для GitHub Actions */
-    if (process.env.GITHUB_STEP_SUMMARY) {
+    /* Markdown-отчёт: в Step Summary и (для скачивания) в файл */
+    {
         const fs = require('fs');
         const lines = ['# Live check AnimeLib API', ''];
         lines.push('| Результат | Проверка | Детали |');
@@ -379,7 +379,14 @@ async function main() {
             lines.push('| ' + mark + ' | ' + r.name.replace(/\|/g, '\\|') + ' | ' + String(r.details).replace(/\|/g, '\\|').slice(0, 300) + ' |');
         });
         lines.push('');
-        fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+
+        try {
+            fs.writeFileSync('live-report.md', lines.join('\n') + '\n');
+        } catch (e) { /* файл не обязателен локально */ }
+
+        if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+        }
     }
 
     /* Критические проверки: JSON API + CORS каталога */
