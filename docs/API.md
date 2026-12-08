@@ -30,19 +30,31 @@
 GET /anime
     ?q=<поиск>                — строка поиска (опционально)
     &page=<n>                 — страница (по умолчанию 1)
-    &limit=<n>                — размер страницы (до 60)
-    &sort=<поле>              — поле сортировки, напр. -rating (стиль «один параметр»)
-    &sort_by=<поле>&sort_type=desc|asc  — альтернативный стиль (используется сайтом)
-    &type=<id>                — 16=TV, 17=Фильм, 18=OVA, 19=ONA, 21=Спешл
+    &limit=<n>                — размер страницы, ОБЯЗАТЕЛЬНО 10…60 (иначе 422)
+    &sort=<поле>              — сортировка в стиле -rating / -updated_at / -views / -name
+                                (проверено живым прогоном: все четыре → 200)
+    &sort_by=<поле>&sort_type=desc|asc — второй стиль; sort_by=rating → 422 (!),
+                                sort_by=views работает — плагин использует только sort=
+    &type=<id>                — 16=TV Сериал, 17=Фильм, 18=Короткометражка,
+                                19=Спешл, 20=OVA, 21=ONA, 22=Клип
     &status=<id>              — 1=Онгоинг, 2=Завершён, 3=Анонс
-    &fields[]=rate_avg&fields[]=releaseDate   — дополнительные поля элементов
+    &fields[]=rate_avg&fields[]=releaseDate   — см. «Поля fields[]»
 ```
 
-Ответ:
+### Поля `fields[]` (живой бисект)
+
+**Валидные:** `summary`, `genres`, `releaseDate`, `background`, `episodes_count`,
+`rate_avg` (+ вероятно `rate`).
+
+**Невалидные** (дают 422 «Выбранное значение … ошибочно»):
+`releaseDateString`, `status`, `type`, `ageRestriction` — при этом **все они
+приходят в ответ по умолчанию**, запрашивать их не нужно.
+
+Ответ (все ответы завёрнуты в `{data: …}`):
 
 ```json
 {
-  "data": [ { "id": 16133, "slug_url": "16133--jujutsu-kaisen-anime", "...": "..." } ],
+  "data": [ { "id": 16133, "slug_url": "11--naruto-anime", "...": "..." } ],
   "links": { "next": "https://..." }
 }
 ```
@@ -164,9 +176,25 @@ POST /anime/{anime_id}/players/{player_id}/view     (Bearer)
   видна только вошедшим пользователям).
 * WAF может отвечать 403 при пустом/отсутствующем `Referer`.
 
-## CORS и браузер
+## CORS и браузер (факты живого прогона, CI 2026-12-07)
 
-См. `scripts/live-check.js` — скрипт проверяет фактические CORS-заголовки
-`Access-Control-Allow-Origin` на OPTIONS и GET, политику Referer видео-серверов
-и заголовки Kodik (X-Frame-Options / CSP `frame-ancestors`). Результаты
-прогоняются в GitHub Actions (workflow `Checks` → job `live`).
+Скрипт `scripts/live-check.js` (GitHub Actions → job `live`, отчёт также
+публикуется в ветку `live-reports`):
+
+| Факт | Результат |
+|---|---|
+| `api.cdnlibs.org` (основной домен) | **403 DDoS-Guard с гео-блоком** для IP дата-центров (`geoblocked.css`); заголовки не влияют |
+| `api.lib.social` (зеркало) | **200 + `ACAO: *`** — CORS полностью открыт, preflight 204 с `ACAH: site-id,authorization,accept` |
+| Автофоллбэк плагина | при 403/сети на основном домене запрос автоматически повторяется на зеркале (Noty-уведомление, флаг на сессию) |
+| Сортировки `sort=-rating/-updated_at/-views/-name` | 200 |
+| `GET /episodes?anime_id=` | 200, 220 серий у Naruto |
+| `GET /episodes/{id}` анонимно | 200, только Kodik-плееры (5 шт.); нативные `player: Animelib` появляются **только с токеном** |
+| `GET /constants` | 200: videoServers = `video1.cdnlibs.org/.аs/`, `video2.cdnlibs.org/`, `video1.imglib.info/` |
+| `GET /auth/me` без токена | 401 (корректно) |
+| Видео-CDN `video1/video2.cdnlibs.org` | **без Referer → 403**; с **любым** непустым Referer (в т.ч. origin стороннего сайта) → запрос принимается (404 для несуществующего файла = фильтр пройден) |
+| Kodik страница плеера | 200, `X-Frame-Options` отсутствует, CSP без `frame-ancestors` → **открывается во встроенном окне** |
+
+Вывод: каталог/авторизация/плеер работают **без сервера** из обычного
+браузера; если основной домен закрыт гео-блоком — плагин прозрачно уходит на
+зеркало. Серверная часть нужна только для Kodik-прямых ссылок (здесь не
+используется — Kodik идёт через iframe).
