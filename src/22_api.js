@@ -69,16 +69,6 @@ AL.api = (function () {
         });
     }
 
-    /** Популярное (по рейтингу). */
-    function popular(opts) {
-        return animeList(Object.assign({ sort: 'rating' }, opts || {}));
-    }
-
-    /** Недавно обновлённые. */
-    function recent(opts) {
-        return animeList(Object.assign({ sort: 'updated_at' }, opts || {}));
-    }
-
     /**
      * Карточка тайтла: GET /anime/{slug_url}
      * @param {string} slug
@@ -154,19 +144,6 @@ AL.api = (function () {
         });
     }
 
-    /** Типы тайтлов для фильтров (с fallback). */
-    function types() {
-        return constants(['types']).then(function (data) {
-            var list = data && Array.isArray(data.types) ? data.types : [];
-            list = list.filter(function (t) {
-                return !t.site_ids || t.site_ids.indexOf(5) >= 0;
-            });
-            return list.length ? list : AL.cfg.types_fallback;
-        }).catch(function () {
-            return AL.cfg.types_fallback;
-        });
-    }
-
     /**
      * Пометить эпизод просмотренным (POST /anime/{anime_id}/players/{player_id}/view).
      * Отправляется только при наличии токена; ошибки игнорируются.
@@ -183,14 +160,11 @@ AL.api = (function () {
 
     return {
         animeList: animeList,
-        popular: popular,
-        recent: recent,
         title: title,
         episodes: episodes,
         episode: episode,
         constants: constants,
         videoServers: videoServers,
-        types: types,
         markViewed: markViewed,
         clearCache: clearCache
     };

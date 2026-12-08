@@ -142,27 +142,41 @@ async function main() {
         assert.strictEqual(typeof appReadyCallback, 'function', 'нет подписки на app:ready');
     });
 
-    await test('init() регистрирует компоненты экранов', () => {
+    await test('init(): нет своих экранов, пунктов меню и контекстного меню', () => {
         appReadyCallback({ type: 'ready' });
 
-        const names = calls.filter((c) => c.name === 'component.add').map((c) => c.args[0]);
-        assert.ok(names.indexOf('animelib_home') >= 0, 'нет animelib_home');
-        assert.ok(names.indexOf('animelib_catalog') >= 0, 'нет animelib_catalog');
-        assert.ok(names.indexOf('animelib_title') >= 0, 'нет animelib_title');
+        const components = calls.filter((c) => c.name === 'component.add');
+        assert.strictEqual(components.length, 0, 'плагин не должен регистрировать компоненты-экраны');
+
+        const pushes = calls.filter((c) => c.name === 'activity.push');
+        assert.strictEqual(pushes.length, 0, 'плагин не должен открывать свои экраны');
+
+        assert.strictEqual(global.Lampa.Manifest.plugins, null,
+            'Manifest.plugins не должен использоваться (кнопка в карточке вместо меню)');
+
+        const menuAdds = calls.filter((c) => c.name === 'menu.add' || c.name === 'menu.item');
+        assert.strictEqual(menuAdds.length, 0, 'плагин не должен добавлять пункты бокового меню');
     });
 
-    await test('init() регистрирует секцию настроек и параметры', () => {
+    await test('init() подписывается на события полной карточки (full)', () => {
+        const fullFollow = calls.find((c) => c.name === 'listener.follow' && c.args[0] === 'full');
+        assert.ok(fullFollow, 'нет подписки Lampa.Listener.follow("full")');
+        assert.strictEqual(typeof fullFollow.args[1], 'function');
+    });
+
+    await test('init() регистрирует только настройки токена', () => {
         const components = calls.filter((c) => c.name === 'settings.component');
         assert.strictEqual(components.length, 1, 'settings.addComponent не вызван');
 
         const params = calls.filter((c) => c.name === 'settings.param').map((c) => c.args[0]);
         const paramNames = params.map((p) => p.param.name);
 
-        ['animelib_token', 'animelib_refresh', 'animelib_api_base', 'animelib_site_base',
-         'animelib_quality', 'animelib_video_server', 'animelib_skip_opening',
-         'animelib_remember_voice', 'animelib_mark_viewed'].forEach((name) => {
-            assert.ok(paramNames.indexOf(name) >= 0, 'нет настройки ' + name);
-        });
+        assert.deepStrictEqual(paramNames.sort(), ['animelib_token', 'animelib_token_delete'],
+            'настройки должны быть только про токен: ' + paramNames.join(', '));
+
+        const token = params.find((p) => p.param.name === 'animelib_token');
+        assert.strictEqual(token.param.type, 'input');
+        assert.strictEqual(typeof token.onChange, 'function', 'у токена нет проверки в onChange');
     });
 
     await test('init() добавляет пункты локализации ru/en', () => {
@@ -170,8 +184,10 @@ async function main() {
         assert.ok(langAdd, 'Lang.add не вызван');
 
         const dict = langAdd.args[0];
-        assert.ok(dict.animelib_menu, 'нет ключа animelib_menu');
-        assert.ok(dict.animelib_menu.ru && dict.animelib_menu.en, 'нет ru/en перевода');
+        assert.ok(dict.animelib_button, 'нет ключа animelib_button');
+        assert.ok(dict.animelib_button.ru === 'Смотреть через AnimeLib', 'нет ru-текста кнопки');
+        assert.ok(dict.animelib_button.en, 'нет en-перевода кнопки');
+        assert.ok(dict.animelib_token_ask && dict.animelib_token_ask.ru, 'нет подсказки токена');
     });
 
     await test('init() регистрирует CSS-шаблон', () => {
@@ -179,20 +195,226 @@ async function main() {
         assert.ok(css, 'шаблон animelib_css не добавлен');
     });
 
-    await test('init() добавляет контекстное меню карточки', () => {
-        const plugins = global.Lampa.Manifest.plugins;
-        assert.ok(plugins, 'Manifest.plugins не установлен');
-        assert.strictEqual(plugins.type, 'video');
-        assert.strictEqual(typeof plugins.onContextMenu, 'function');
-        assert.strictEqual(typeof plugins.onContextLauch, 'function');
-        assert.strictEqual(plugins.onContextMenu({}).title, 'Открыть в AnimeLib');
+    await test('повторный init() не дублирует регистрацию', () => {
+        const before = calls.filter((c) => c.name === 'listener.follow' && c.args[0] === 'full').length;
+        AL.init();
+        const after = calls.filter((c) => c.name === 'listener.follow' && c.args[0] === 'full').length;
+        assert.strictEqual(before, after, 'init() отработал повторно');
     });
 
-    await test('повторный init() не дублирует регистрацию', () => {
-        const before = calls.filter((c) => c.name === 'component.add').length;
-        AL.init();
-        const after = calls.filter((c) => c.name === 'component.add').length;
-        assert.strictEqual(before, after, 'init() отработал повторно');
+    /* --- Кнопка в стандартной карточке ------------------------------- */
+    section('Кнопка в стандартной карточке Lampa');
+
+    function fakeCardBody() {
+        const appended = [];
+        const row = {
+            length: 1,
+            find: (sel) => ({ length: sel === '.animelib-button' && appended.length ? 1 : 0 }),
+            append: (el) => appended.push(el)
+        };
+        const body = {
+            find: (sel) => (sel === '.full-start-new__buttons' ? row : { length: 0 })
+        };
+        return { body, appended };
+    }
+
+    await test('isAnime: японский оригинал или иероглифы в названии', () => {
+        assert.strictEqual(AL.cardButton.isAnime({ original_language: 'ja' }), true);
+        assert.strictEqual(AL.cardButton.isAnime({ original_language: 'ja', title: 'Naruto' }), true);
+        assert.strictEqual(AL.cardButton.isAnime({ title: 'ナルト', name: 'ナルト' }), true);
+        assert.strictEqual(AL.cardButton.isAnime({ original_language: 'en', title: 'Coco', name: 'Coco' }), false);
+        assert.strictEqual(AL.cardButton.isAnime(null), false);
+    });
+
+    await test('кнопка добавляется в ряд кнопок карточки только для аниме', () => {
+        const animeMovie = { original_language: 'ja', name: 'Наруто', title: 'Наруто' };
+
+        const { body, appended } = fakeCardBody();
+        AL.cardButton.onFull({ type: 'complite', data: { movie: animeMovie }, body });
+        assert.strictEqual(appended.length, 1, 'кнопка не добавлена');
+
+        const plain = fakeCardBody();
+        AL.cardButton.onFull({ type: 'complite', data: { movie: { original_language: 'en', title: 'Coco' } }, body: plain.body });
+        assert.strictEqual(plain.appended.length, 0, 'кнопка не должна быть в не-аниме карточке');
+    });
+
+    await test('повторное событие не дублирует кнопку; другие типы событий игнорируются', () => {
+        const { body, appended } = fakeCardBody();
+        const movie = { original_language: 'ja', name: 'Наруто' };
+
+        AL.cardButton.onFull({ type: 'start', data: { movie }, body });
+        assert.strictEqual(appended.length, 0, 'type=start не должен добавлять кнопку');
+
+        AL.cardButton.onFull({ type: 'complite', data: { movie }, body });
+        AL.cardButton.onFull({ type: 'complite', data: { movie }, body });
+        assert.strictEqual(appended.length, 1, 'кнопка продублирована');
+    });
+
+    await test('hover:enter по кнопке запускает сценарий просмотра', () => {
+        const { body, appended } = fakeCardBody();
+        const movie = { original_language: 'ja', name: 'Наруто' };
+
+        AL.cardButton.onFull({ type: 'complite', data: { movie }, body });
+
+        const handlers = appended[0]._handlers['hover:enter'];
+        assert.ok(handlers && handlers.length, 'нет обработчика hover:enter');
+
+        const realStart = AL.flow.start;
+        let called = null;
+        AL.flow.start = (m) => { called = m; };
+
+        try {
+            handlers[0]();
+        } finally {
+            AL.flow.start = realStart;
+        }
+
+        assert.strictEqual(called, movie, 'flow.start не вызван с карточкой');
+    });
+
+    /* --- Сценарий просмотра ------------------------------------------- */
+    section('Сценарий «Смотреть через AnimeLib»');
+
+    await test('queries: оригинал + локальное название, год в скобках убирается', () => {
+        const qs = AL.flow.queries({
+            original_name: 'Naruto (2002)',
+            name: 'Наруто',
+            title: 'Наруто'
+        });
+        assert.deepStrictEqual(qs, ['Naruto', 'Наруто']);
+    });
+
+    await test('scoreItem: точное совпадение > префикс > постороннее', () => {
+        const qs = ['Наруто'];
+        const exact = AL.flow.scoreItem({ rus_name: 'Наруто' }, qs, '');
+        const prefix = AL.flow.scoreItem({ rus_name: 'Наруто: Шиппуден' }, qs, '');
+        const other = AL.flow.scoreItem({ rus_name: 'Ван-Пис' }, qs, '');
+
+        assert.ok(exact >= 100, 'exact=' + exact);
+        assert.ok(prefix >= 55 && prefix < exact, 'prefix=' + prefix);
+        assert.ok(other < 40, 'other=' + other);
+
+        const yearBonus = AL.flow.scoreItem({ rus_name: 'Наруто', releaseDate: '2002-10-03' }, qs, '2002');
+        assert.ok(yearBonus > exact, 'год должен добавлять очки');
+    });
+
+    await test('полный путь: кнопка → поиск → серия → Lampa.Player (без предзагрузки)', async () => {
+        fetchLog.length = 0;
+        Lampa.Storage.set('animelib_token', 'tok-flow-test');
+
+        const movie = {
+            original_language: 'ja',
+            original_name: 'Naruto',
+            name: 'Наруто',
+            title: 'Наруто',
+            release_date: '2002-10-03'
+        };
+
+        const native = {
+            id: 555,
+            player: 'Animelib',
+            team: { id: 9, name: 'AniLibria.TV', slug: 'anilibriatv' },
+            translation_type: { id: 2, label: 'Озвучка' },
+            video: {
+                quality: [
+                    { quality: '1080', href: '/video/v_1080.mp4' },
+                    { quality: '720', href: '/video/v_720.mp4' }
+                ]
+            }
+        };
+
+        fetchRouter = (url) => {
+            const u = String(url);
+
+            if (u.indexOf('/anime?') >= 0) {
+                return {
+                    status: 200,
+                    body: {
+                        data: [{
+                            id: 11,
+                            slug_url: '11--naruto-anime',
+                            rus_name: 'Наруто',
+                            eng_name: 'Naruto',
+                            name: 'Naruto',
+                            releaseDate: '2002-10-03',
+                            rating: { average: '8.98' },
+                            type: { id: 16, label: 'TV Сериал' }
+                        }],
+                        links: {}
+                    }
+                };
+            }
+
+            if (u.indexOf('/episodes?') >= 0) {
+                return {
+                    status: 200,
+                    body: {
+                        data: [
+                            { id: 1, number: 1, season: 1, name: 'Начало пути' },
+                            { id: 2, number: 2, season: 1, name: '' }
+                        ]
+                    }
+                };
+            }
+
+            if (u.indexOf('/episodes/1') >= 0) {
+                return { status: 200, body: { data: { id: 1, anime_id: 11, players: [native] } } };
+            }
+
+            if (u.indexOf('/constants') >= 0) {
+                return {
+                    status: 200,
+                    body: {
+                        data: {
+                            videoServers: [
+                                { id: 'main', url: 'https://video1.cdnlibs.org/.аs/' },
+                                { id: 'secondary_1', url: 'https://video2.cdnlibs.org/' }
+                            ]
+                        }
+                    }
+                };
+            }
+
+            return null;
+        };
+
+        /* До нажатия кнопки запросов нет */
+        assert.strictEqual(fetchLog.length, 0, 'данные не должны грузиться заранее');
+
+        const flowDone = AL.flow.start(movie);
+        await new Promise((r) => setTimeout(r, 40));
+
+        /* Найдено совпадение → выбор серии (их две) */
+        const episodeSelect = calls.filter((c) => c.name === 'select.show')
+            .find((c) => c.args[0].title === 'Выберите серию');
+        assert.ok(episodeSelect, 'не показан выбор серии');
+
+        /* Первый запрос — поиск по названию из карточки */
+        assert.ok(fetchLog[0].url.indexOf('/anime?') > 0, fetchLog[0].url);
+        assert.ok(fetchLog[0].url.indexOf('q=Naruto') > 0, 'пошёл не по оригинальному названию: ' + fetchLog[0].url);
+
+        episodeSelect.args[0].onSelect(episodeSelect.args[0].items[0]);
+        await flowDone;
+        await new Promise((r) => setTimeout(r, 40));
+
+        const played = calls.filter((c) => c.name === 'player.play');
+        assert.ok(played.length >= 1, 'Lampa.Player.play не вызван');
+
+        const data = played[played.length - 1].args[0];
+        assert.ok(String(data.url).indexOf('https://video1.cdnlibs.org/') === 0, 'url=' + data.url);
+        assert.ok(data.quality && data.quality['1080p'], 'нет quality-карты для плеера');
+        assert.ok(data.title.indexOf('Наруто') >= 0, 'нет названия в title: ' + data.title);
+
+        /* Все запросы — только к API AnimeLib (поиск, серии, плеер, справочник) */
+        fetchLog.forEach((f) => {
+            assert.ok(
+                f.url.indexOf('https://api.cdnlibs.org/api/') === 0 ||
+                f.url.indexOf('https://api.lib.social/api/') === 0,
+                'неожиданный адрес: ' + f.url
+            );
+        });
+
+        fetchRouter = () => null;
     });
 
     /* --- HTTP-слой --------------------------------------------------- */
@@ -533,6 +755,44 @@ async function main() {
 
     /* --- Авторизация -------------------------------------------------- */
     section('Авторизация');
+
+    await test('настройка токена: валидный сохраняется, невалидный откатывается', async () => {
+        const tokenParam = calls.filter((c) => c.name === 'settings.param')
+            .map((c) => c.args[0])
+            .find((p) => p.param.name === 'animelib_token');
+        assert.ok(tokenParam && tokenParam.onChange, 'нет onChange у параметра токена');
+
+        Lampa.Storage.set('animelib_token', '');
+        Lampa.Storage.set('animelib_user', '');
+
+        fetchRouter = (url) => {
+            if (String(url).indexOf('/auth/me') >= 0) {
+                return { status: 200, body: { id: 7, username: 'tester' } };
+            }
+            return null;
+        };
+
+        tokenParam.onChange('good-token');
+        await new Promise((r) => setTimeout(r, 30));
+        assert.strictEqual(Lampa.Storage.get('animelib_token', ''), 'good-token', 'валидный не сохранён');
+
+        fetchRouter = (url) => {
+            if (String(url).indexOf('/auth/me') >= 0) {
+                return { status: 401, body: { message: 'unauthorized' } };
+            }
+            return null;
+        };
+
+        tokenParam.onChange('bad-token');
+        await new Promise((r) => setTimeout(r, 30));
+        assert.strictEqual(Lampa.Storage.get('animelib_token', ''), 'good-token',
+            'невалидный токен должен откатиться к прежнему');
+
+        /* Очистка поля удаляет токен */
+        fetchRouter = () => null;
+        tokenParam.onChange('');
+        assert.strictEqual(AL.http.token(), '', 'очистка поля не удалила токен');
+    });
 
     await test('login: проверка /auth/me и сохранение токена', async () => {
         fetchRouter = (url) => {

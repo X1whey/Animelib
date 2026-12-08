@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AnimeLib for Lampa — плагин</title>
+    <title>AnimeLib for Lampa — кнопка в карточке</title>
     <style>
         body {
             margin: 0;
@@ -47,23 +47,27 @@
 <body>
     <div class="card">
         <h1><span>AnimeLib</span> for Lampa</h1>
-        <p class="lead">Каталог AnimeLib, авторизация по токену и собственный
-            авторизованный плеер AnimeLib во встроенном плеере Lampa.</p>
+        <p class="lead">Кнопка «Смотреть через AnimeLib» прямо в стандартной
+            карточке аниме Lampa: поиск по названию, серии, озвучки и
+            собственный авторизованный плеер AnimeLib.</p>
 
         <strong>Ссылка для подключения плагина в Lampa:</strong>
         <a class="url" href="animelib.js">https://x1whey.github.io/Animelib/animelib.js</a>
 
         <ol>
-            <li>В Lampa: Настройки → Плагины → «Добавить по ссылке».</li>
-            <li>Вставьте ссылку выше и подтвердите установку.</li>
-            <li>Пункт <b>AnimeLib</b> появится в главном меню.</li>
-            <li>Введите токен: Настройки → AnimeLib → «Токен AnimeLib»
-                (инструкция — в <a href="README.md">README</a>).</li>
+            <li>В Lampa: Настройки → Плагины → «Добавить по ссылке» → вставить ссылку выше.</li>
+            <li>Откройте любую карточку аниме — в ряду кнопок появится
+                <b>«Смотреть через AnimeLib»</b>.</li>
+            <li>При первом нажатии плагин спросит токен (инструкция — в
+                <a href="README.md">README</a>): F12 → Console на сайте AnimeLib →
+                <code style="display:inline;padding:.1em .4em">JSON.parse(localStorage.auth).token.access_token</code>.</li>
+            <li>Выбор серии → озвучки → видео в штатном плеере Lampa.</li>
         </ol>
 
         <p class="muted">
-            Исходники и документация: <a href="https://github.com/X1whey/Animelib">github.com/X1whey/Animelib</a>.
-            Токен хранится только локально и отправляется исключительно на API AnimeLib.
+            Своих разделов и пунктов меню плагин не добавляет. Исходники:
+            <a href="https://github.com/X1whey/Animelib">github.com/X1whey/Animelib</a>.
+            Токен хранится только в локальном хранилище браузера и уходит только на API AnimeLib.
         </p>
     </div>
 </body>
